@@ -1,3 +1,25 @@
+# lml-scratch-vm
+
+## Repository organization
+
+- Branch `develop` has been cloned from https://github.com/scratchfoundation/scratch-vm.git, and has been uploaded to this repo in order to incorporate new code in the future. This branch match with tag tag: v2.1.11.
+
+- Branch `dev` has been created from the `develop` branch (8bb56845489cb651b4bce04874e3be74410b9619). Branch `dev` will be our develop branch where changes for LML project will be made. Once these changes have been tested enough, they will be merged with main.
+
+In order to merge changes made by the Scratch team in our `dev` branch, you must follow the following steps:
+
+    # git clone https://gitlab.com/lml-corp/lml-scratch-vm
+    # git remote add upstream https://github.com/scratchfoundation/scratch-vm
+    # git fetch upstream develop
+    # git checkout develop
+    # git merge upstream/develop
+    # git checkout dev
+    # git merge develop
+
+Conflicts that appear must be resolved before continuing to develop new features or mergin with `main`.
+
+# Original README.md
+
 ## scratch-vm
 #### Scratch VM is a library for representing, running, and maintaining the state of computer programs written using [Scratch Blocks](https://github.com/scratchfoundation/scratch-blocks).
 
