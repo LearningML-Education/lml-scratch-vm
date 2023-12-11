@@ -1,7 +1,7 @@
 const ArgumentType = require('../../extension-support/argument-type');
 const BlockType = require('../../extension-support/block-type');
 const formatMessage = require('format-message');
-const io = require('socket.io-client');
+const {io} = require('socket.io-client');
 const Runtime = require('../../engine/runtime');
 const mtof = require('mtof');
 
