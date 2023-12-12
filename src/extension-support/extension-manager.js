@@ -24,7 +24,10 @@ const builtinExtensions = {
     makeymakey: () => require('../extensions/scratch3_makeymakey'),
     boost: () => require('../extensions/scratch3_boost'),
     gdxfor: () => require('../extensions/scratch3_gdx_for'),
-    echidna: () => require('../extensions/scratch3_echidna')
+    echidna: () => require('../extensions/scratch3_echidna'),
+    learningmlTexts: () => require('../extensions/scratch3_learningml_texts'),
+    learningmlImages: () => require('../extensions/scratch3_learningml_images'),
+    learningmlNumerical: () => require('../extensions/scratch3_learningml_numerical'),
 };
 
 /**

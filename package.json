@@ -60,7 +60,10 @@
     "uuid": "8.3.2",
     "worker-loader": "^1.1.1",
     "mtof": "^1.0.2",
-    "socket.io-client": "4.7.2"
+    "socket.io-client": "4.7.2",
+    "@tensorflow-models/mobilenet": "^2.0.4",
+    "@tensorflow/tfjs": "^1.5.1",
+    "brain-text": "^1.1.30"
   },
   "peerDependencies": {
     "scratch-svg-renderer": "^0.2.0-prerelease"
@@ -104,6 +107,7 @@
     "uglifyjs-webpack-plugin": "1.2.7",
     "webpack": "4.46.0",
     "webpack-cli": "3.1.0",
-    "webpack-dev-server": "3.11.2"
+    "webpack-dev-server": "3.11.2",
+    "@babel/polyfill": "^7.8.3"
   }
 }
