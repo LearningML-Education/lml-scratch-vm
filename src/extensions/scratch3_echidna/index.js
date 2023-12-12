@@ -450,7 +450,7 @@ class Scratch3EchidnaBlocks {
         this.tempScale = 0.48828125;
 
         //this._socket = io(window.location.hostname + ':' + 3000);
-        this._socket = io('http://localhost:' + 3030);
+        this._socket = io('http://localhost:' + 12652);
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("Entro en run start");
