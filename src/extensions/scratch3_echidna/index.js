@@ -536,6 +536,9 @@ class Scratch3EchidnaBlocks {
             name: Scratch3EchidnaBlocks.EXTENSION_NAME,
             blockIconURI: blockIconURI,
             showStatusButton: false,
+            color1: '#1976D2',
+            color2: '#0D47A1',
+            color3: '#1976D2',
             blocks: [{
                     opcode: 'turnOnOffLed',
                     //text: "[SWITCH] el led de color [COLOR]",
