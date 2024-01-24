@@ -1,7 +1,7 @@
 const ArgumentType = require('../../extension-support/argument-type');
 const BlockType = require('../../extension-support/block-type');
 const formatMessage = require('format-message');
-const {io} = require('socket.io-client');
+const { io } = require('socket.io-client');
 const Runtime = require('../../engine/runtime');
 const mtof = require('mtof');
 
@@ -127,173 +127,173 @@ class Scratch3EchidnaBlocks {
      */
     get LED_MENU() {
         return [{
-                text: "ROJO",
-                value: EchidnaLedColor.RED
-            },
-            {
-                text: "NARANJA",
-                value: EchidnaLedColor.ORANGE
-            },
-            {
-                text: "VERDE",
-                value: EchidnaLedColor.GREEN
-            }
+            text: "ROJO",
+            value: EchidnaLedColor.RED
+        },
+        {
+            text: "NARANJA",
+            value: EchidnaLedColor.ORANGE
+        },
+        {
+            text: "VERDE",
+            value: EchidnaLedColor.GREEN
+        }
         ];
     }
 
     get LED_COLOR_MENU() {
         return [{
-                text: formatMessage({
-                    id: 'echidna.red',
-                    default: 'RED'
+            text: formatMessage({
+                id: 'echidna.red',
+                default: 'RED'
 
-                }),
-                value: EchidnaLedColor.RED
-            },
-            {
-                text: formatMessage({
-                    id: 'echidna.orange',
-                    default: 'ORANGE'
+            }),
+            value: EchidnaLedColor.RED
+        },
+        {
+            text: formatMessage({
+                id: 'echidna.orange',
+                default: 'ORANGE'
 
-                }),
-                value: EchidnaLedColor.ORANGE
-            },
-            {
-                text: formatMessage({
-                    id: 'echidna.green',
-                    default: 'GREEN'
+            }),
+            value: EchidnaLedColor.ORANGE
+        },
+        {
+            text: formatMessage({
+                id: 'echidna.green',
+                default: 'GREEN'
 
-                }),
-                value: EchidnaLedColor.GREEN
-            },
+            }),
+            value: EchidnaLedColor.GREEN
+        },
         ];
     }
 
     get SWICTH_MENU() {
         return [{
-                text: formatMessage({
-                    id: 'echidna.turnon',
-                    default: 'TURN ON'
+            text: formatMessage({
+                id: 'echidna.turnon',
+                default: 'TURN ON'
 
-                }),
-                value: EchidnaSwitch.ON
-            },
-            {
-                text: formatMessage({
-                    id: 'echidna.turnoff',
-                    default: 'TURN OFF'
-                }),
-                value: EchidnaSwitch.OFF
-            }
+            }),
+            value: EchidnaSwitch.ON
+        },
+        {
+            text: formatMessage({
+                id: 'echidna.turnoff',
+                default: 'TURN OFF'
+            }),
+            value: EchidnaSwitch.OFF
+        }
         ]
     }
 
     get BUTTONS_MENU() {
         return [{
-                text: "SL",
-                value: EchidnaButtons.SL
-            },
-            {
-                text: "SR",
-                value: EchidnaButtons.SR
-            }
+            text: "SL",
+            value: EchidnaButtons.SL
+        },
+        {
+            text: "SR",
+            value: EchidnaButtons.SR
+        }
         ];
     }
 
     get ANALOG_INPUT_MENU() {
         return [{
-                text: "A0",
-                value: EchidnaAnalogPin.A0
-            },
-            {
-                text: "A1",
-                value: EchidnaAnalogPin.A1
-            },
-            {
-                text: "A2",
-                value: EchidnaAnalogPin.A2
-            },
-            {
-                text: "A3",
-                value: EchidnaAnalogPin.A3
-            },
-            {
-                text: "A4",
-                value: EchidnaAnalogPin.A4
-            },
-            {
-                text: "A5",
-                value: EchidnaAnalogPin.A5
-            },
-            {
-                text: "A6",
-                value: EchidnaAnalogPin.A6
-            },
-            {
-                text: "A7",
-                value: EchidnaAnalogPin.A7
-            },
+            text: "A0",
+            value: EchidnaAnalogPin.A0
+        },
+        {
+            text: "A1",
+            value: EchidnaAnalogPin.A1
+        },
+        {
+            text: "A2",
+            value: EchidnaAnalogPin.A2
+        },
+        {
+            text: "A3",
+            value: EchidnaAnalogPin.A3
+        },
+        {
+            text: "A4",
+            value: EchidnaAnalogPin.A4
+        },
+        {
+            text: "A5",
+            value: EchidnaAnalogPin.A5
+        },
+        {
+            text: "A6",
+            value: EchidnaAnalogPin.A6
+        },
+        {
+            text: "A7",
+            value: EchidnaAnalogPin.A7
+        },
 
         ];
     }
 
     get DIGITAL_INPUT_MENU() {
         return [{
-                text: "D2",
-                value: EchidnaDigitalPin.D2
-            },
-            {
-                text: "D3",
-                value: EchidnaDigitalPin.D3
-            },
-            {
-                text: "D4",
-                value: EchidnaDigitalPin.D4
-            },
-            {
-                text: "D7",
-                value: EchidnaDigitalPin.D7
-            },
-            {
-                text: "D8",
-                value: EchidnaDigitalPin.D8
-            },
+            text: "D2",
+            value: EchidnaDigitalPin.D2
+        },
+        {
+            text: "D3",
+            value: EchidnaDigitalPin.D3
+        },
+        {
+            text: "D4",
+            value: EchidnaDigitalPin.D4
+        },
+        {
+            text: "D7",
+            value: EchidnaDigitalPin.D7
+        },
+        {
+            text: "D8",
+            value: EchidnaDigitalPin.D8
+        },
         ]
     }
 
     get MKMK_MENU() {
         return [{
-                text: "AO",
-                value: EchidnaAnalogPin.A0
-            },
-            {
-                text: "A1",
-                value: EchidnaAnalogPin.A1
-            },
-            {
-                text: "A2",
-                value: EchidnaAnalogPin.A2
-            },
-            {
-                text: "A3",
-                value: EchidnaAnalogPin.A3
-            },
-            {
-                text: "A4",
-                value: EchidnaAnalogPin.A4
-            },
-            {
-                text: "A5",
-                value: EchidnaAnalogPin.A5
-            },
-            {
-                text: "D2",
-                value: EchidnaDigitalPin.D2
-            },
-            {
-                text: "D3",
-                value: EchidnaDigitalPin.D3
-            },
+            text: "AO",
+            value: EchidnaAnalogPin.A0
+        },
+        {
+            text: "A1",
+            value: EchidnaAnalogPin.A1
+        },
+        {
+            text: "A2",
+            value: EchidnaAnalogPin.A2
+        },
+        {
+            text: "A3",
+            value: EchidnaAnalogPin.A3
+        },
+        {
+            text: "A4",
+            value: EchidnaAnalogPin.A4
+        },
+        {
+            text: "A5",
+            value: EchidnaAnalogPin.A5
+        },
+        {
+            text: "D2",
+            value: EchidnaDigitalPin.D2
+        },
+        {
+            text: "D3",
+            value: EchidnaDigitalPin.D3
+        },
         ];
     }
 
@@ -359,13 +359,13 @@ class Scratch3EchidnaBlocks {
 
     get BUTTON_STATUS_MENU() {
         return [{
-                text: "no pulsado",
-                value: EchidnaButtonStatus.RELEASE
-            },
-            {
-                text: "pulsado",
-                value: EchidnaButtonStatus.PRESS
-            },
+            text: "no pulsado",
+            value: EchidnaButtonStatus.RELEASE
+        },
+        {
+            text: "pulsado",
+            value: EchidnaButtonStatus.PRESS
+        },
             // {
             //     text: "sostenido",
             //     value: EchidnaButtonStatus.HOLD
@@ -375,37 +375,37 @@ class Scratch3EchidnaBlocks {
 
     get JOYSTICK_MENU() {
         return [{
-                text: "x",
-                value: EchidnaJoystick.X
-            },
-            {
-                text: "y",
-                value: EchidnaJoystick.Y
-            },
+            text: "x",
+            value: EchidnaJoystick.X
+        },
+        {
+            text: "y",
+            value: EchidnaJoystick.Y
+        },
         ];
     }
 
     get ACCELEROMETER_MENU() {
         return [{
-                text: "x",
-                value: EchidnaAccelerometer.X
-            },
-            {
-                text: "y",
-                value: EchidnaAccelerometer.Y
-            },
+            text: "x",
+            value: EchidnaAccelerometer.X
+        },
+        {
+            text: "y",
+            value: EchidnaAccelerometer.Y
+        },
         ];
     }
 
     get ONOFF_MENU() {
         return [{
-                text: "ON",
-                value: 1
-            },
-            {
-                text: "OFF",
-                value: 0
-            },
+            text: "ON",
+            value: 1
+        },
+        {
+            text: "OFF",
+            value: 0
+        },
         ]
     }
 
@@ -457,20 +457,27 @@ class Scratch3EchidnaBlocks {
             this._socket.emit('reset', {});
         });
 
-        this._socket.on("connect_error", data => {
-            let defaultMessage =
-                `It seems that echidnalink applicaction is not running. I need it to talk to Echidna board. Click in the EchidnaScratch button to get some help`;
-            let message =
-                formatMessage({
-                    id: 'echidna.linkdisconnected',
-                    default: defaultMessage,
-                    description: 'Echidnalink is not connected'
-                });
-            if (!this.connectionAlertHasBeenShowed) {
-                this.connectionAlertHasBeenShowed = true;
-                alert(message);
-            }
-        })
+        // 12653 es el puerto que usa el servidor web del lml-desktop,
+        // en ese caso no queremos que salte el mensaje de aviso cuando
+        // la echidna no está conectada, porque lml-desktop se hace cargo
+        // de gestionar estos avisos.
+        if (window.location.port != 12653) {
+            this._socket.on("connect_error", data => {
+                let defaultMessage =
+                    `It seems that echidnalink applicaction is not running. I need it to talk to Echidna board. Click in the EchidnaScratch button to get some help`;
+                let message =
+                    formatMessage({
+                        id: 'echidna.linkdisconnected',
+                        default: defaultMessage,
+                        description: 'Echidnalink is not connected'
+                    });
+                if (!this.connectionAlertHasBeenShowed) {
+                    this.connectionAlertHasBeenShowed = true;
+                    alert(message);
+                }
+            })
+        }
+
 
         /////////////////////
         //this._socket.emit('digitalInput', { id: 'd3' });
@@ -540,272 +547,272 @@ class Scratch3EchidnaBlocks {
             color2: '#0D47A1',
             color3: '#1976D2',
             blocks: [{
-                    opcode: 'turnOnOffLed',
-                    //text: "[SWITCH] el led de color [COLOR]",
-                    text: formatMessage({
-                        id: 'echidna.turnonled',
-                        default: '[SWITCH] led [COLOR]',
-                        description: 'turn on/off a colored led'
-                    }),
-                    blockType: BlockType.COMMAND,
-                    arguments: {
-                        SWITCH: {
-                            type: ArgumentType.STRING,
-                            menu: 'switch',
-                            defaultValue: EchidnaSwitch.RED
-                        },
-                        COLOR: {
-                            type: ArgumentType.STRING,
-                            menu: 'leds',
-                            defaultValue: EchidnaLedColor.RED
-                        }
-                    }
-                },
-                // {
-                //     opcode: 'turnOnOffLedExpr',
-                //     //text: "[SWITCH] el led de color [COLOR]",
-                //     text: formatMessage({
-                //         id: 'echidna.turnonledexpr',
-                //         default: 'Set led [COLOR] to [EXPR]',
-                //         description: 'turn a colored led to the value of a boolean expresion '
-                //     }),
-                //     blockType: BlockType.COMMAND,
-                //     arguments: {
-                //         COLOR: {
-                //             type: ArgumentType.STRING,
-                //             menu: 'leds',
-                //             defaultValue: EchidnaLedColor.RED
-                //         },
-                //         EXPR: {
-                //             type: ArgumentType.BOOLEAN,
-                //             defaultValue: false
-                //         },
-                //     }
-                // },
-                {
-                    opcode: 'controlRGB',
-                    text: "led R[RED]G[GREEN]B[BLUE]",
-                    blockType: BlockType.COMMAND,
-                    arguments: {
-                        SWITCH: {
-                            type: ArgumentType.STRING,
-                            menu: 'switch',
-                            defaultValue: EchidnaSwitch.RED
-                        },
-                        RED: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 255
-                        },
-                        GREEN: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 255
-                        },
-                        BLUE: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 255
-                        }
-                    }
-                },
-                {
-                    opcode: 'turnOnOffDigitalPin',
-                    text: formatMessage({
-                        id: 'echidna.digitalpin',
-                        default: '[SWITCH] digital pin [PIN]',
-                        description: 'turn on/off a digital pin'
-                    }),
-                    blockType: BlockType.COMMAND,
-                    arguments: {
-                        SWITCH: {
-                            type: ArgumentType.STRING,
-                            menu: 'switch',
-                            defaultValue: EchidnaSwitch.RED
-                        },
-                        PIN: {
-                            type: ArgumentType.STRING,
-                            menu: 'digitalout',
-                            defaultValue: EchidnaDigitalPin.D4
-                        }
-                    }
-                },
-                // {
-                //     opcode: 'turnOnOffDigitalPinExpr',
-                //     text: formatMessage({
-                //         id: 'echidna.digitalpinexpr',
-                //         default: 'set digital pin [PIN] to [EXPR]',
-                //         description: 'set digital pin to a boolean value expression'
-                //     }),
-                //     blockType: BlockType.COMMAND,
-                //     arguments: {
-                //         PIN: {
-                //             type: ArgumentType.STRING,
-                //             menu: 'digitalout',
-                //             defaultValue: EchidnaDigitalPin.D4
-                //         },
-                //         EXPR: {
-                //             type: ArgumentType.BOOLEAN,
-                //             defaultValue: false
-                //         },
-                //     }
-                // },
-                {
-                    opcode: 'servoRun',
-                    //text: "servo [PIN] ángulo [ANGLE]",
-                    text: formatMessage({
-                        id: 'echidna.servo',
-                        default: 'servo [PIN] angle [ANGLE]',
-                        description: 'set angle for servo control'
-                    }),
-                    blockType: BlockType.COMMAND,
-                    arguments: {
-                        PIN: {
-                            type: ArgumentType.STRING,
-                            menu: 'servo',
-                            defaultValue: EchidnaServoPin.D4
-                        },
-                        ANGLE: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 90
-                        }
-                    }
-                },
-                // {
-                //     opcode: 'playPiezo',
-                //     text: "tocar la nota [NOTE] durante [DURATION] milisegundos",
-                //     blockType: BlockType.COMMAND,
-                //     arguments: {
-                //         NOTE: {
-                //             type: ArgumentType.NOTE,
-                //             defaultValue: 60
-                //         },
-                //         DURATION: {
-                //             type: ArgumentType.STRING,
-                //             defaultValue: 1000
-                //         }
-                //     }
-                // },
-                {
-                    opcode: 'readButtonReporter',
-                    blockType: BlockType.BOOLEAN,
-                    text: formatMessage({
-                        id: 'echidna.button',
-                        default: 'button [BUTTON] on?',
-                        description: 'button value'
-                    }),
-                    arguments: {
-                        BUTTON: {
-                            type: ArgumentType.STRING,
-                            menu: 'buttons',
-                            defaultValue: EchidnaButtons.SL
-                        },
-                    }
-                },
-                {
-                    opcode: 'digitalInReporter',
-                    blockType: BlockType.BOOLEAN,
-                    text: formatMessage({
-                        id: 'echidna.digitalinput',
-                        default: 'digital input [PIN] on?',
-                        description: 'digital input value'
-                    }),
-                    arguments: {
-                        PIN: {
-                            type: ArgumentType.STRING,
-                            menu: 'digitalin',
-                            defaultValue: 'd4'
-                        }
+                opcode: 'turnOnOffLed',
+                //text: "[SWITCH] el led de color [COLOR]",
+                text: formatMessage({
+                    id: 'echidna.turnonled',
+                    default: '[SWITCH] led [COLOR]',
+                    description: 'turn on/off a colored led'
+                }),
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    SWITCH: {
+                        type: ArgumentType.STRING,
+                        menu: 'switch',
+                        defaultValue: EchidnaSwitch.RED
                     },
-                },
-                {
-                    opcode: 'analogInReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.analoginput',
-                        default: 'analog input [PIN] reading',
-                        description: 'analog input value'
-                    }),
-                    arguments: {
-                        PIN: {
-                            type: ArgumentType.STRING,
-                            menu: 'analogin',
-                            defaultValue: 'a4'
-                        }
+                    COLOR: {
+                        type: ArgumentType.STRING,
+                        menu: 'leds',
+                        defaultValue: EchidnaLedColor.RED
+                    }
+                }
+            },
+            // {
+            //     opcode: 'turnOnOffLedExpr',
+            //     //text: "[SWITCH] el led de color [COLOR]",
+            //     text: formatMessage({
+            //         id: 'echidna.turnonledexpr',
+            //         default: 'Set led [COLOR] to [EXPR]',
+            //         description: 'turn a colored led to the value of a boolean expresion '
+            //     }),
+            //     blockType: BlockType.COMMAND,
+            //     arguments: {
+            //         COLOR: {
+            //             type: ArgumentType.STRING,
+            //             menu: 'leds',
+            //             defaultValue: EchidnaLedColor.RED
+            //         },
+            //         EXPR: {
+            //             type: ArgumentType.BOOLEAN,
+            //             defaultValue: false
+            //         },
+            //     }
+            // },
+            {
+                opcode: 'controlRGB',
+                text: "led R[RED]G[GREEN]B[BLUE]",
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    SWITCH: {
+                        type: ArgumentType.STRING,
+                        menu: 'switch',
+                        defaultValue: EchidnaSwitch.RED
                     },
-                },
-                {
-                    opcode: 'accelerometerReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.accelerometer',
-                        default: 'accelerometer [POS] reading',
-                        description: 'accelerometer value'
-                    }),
-                    arguments: {
-                        POS: {
-                            type: ArgumentType.STRING,
-                            menu: 'accelerometer',
-                            defaultValue: EchidnaAccelerometer.X
-                        }
+                    RED: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 255
+                    },
+                    GREEN: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 255
+                    },
+                    BLUE: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 255
+                    }
+                }
+            },
+            {
+                opcode: 'turnOnOffDigitalPin',
+                text: formatMessage({
+                    id: 'echidna.digitalpin',
+                    default: '[SWITCH] digital pin [PIN]',
+                    description: 'turn on/off a digital pin'
+                }),
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    SWITCH: {
+                        type: ArgumentType.STRING,
+                        menu: 'switch',
+                        defaultValue: EchidnaSwitch.RED
+                    },
+                    PIN: {
+                        type: ArgumentType.STRING,
+                        menu: 'digitalout',
+                        defaultValue: EchidnaDigitalPin.D4
+                    }
+                }
+            },
+            // {
+            //     opcode: 'turnOnOffDigitalPinExpr',
+            //     text: formatMessage({
+            //         id: 'echidna.digitalpinexpr',
+            //         default: 'set digital pin [PIN] to [EXPR]',
+            //         description: 'set digital pin to a boolean value expression'
+            //     }),
+            //     blockType: BlockType.COMMAND,
+            //     arguments: {
+            //         PIN: {
+            //             type: ArgumentType.STRING,
+            //             menu: 'digitalout',
+            //             defaultValue: EchidnaDigitalPin.D4
+            //         },
+            //         EXPR: {
+            //             type: ArgumentType.BOOLEAN,
+            //             defaultValue: false
+            //         },
+            //     }
+            // },
+            {
+                opcode: 'servoRun',
+                //text: "servo [PIN] ángulo [ANGLE]",
+                text: formatMessage({
+                    id: 'echidna.servo',
+                    default: 'servo [PIN] angle [ANGLE]',
+                    description: 'set angle for servo control'
+                }),
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    PIN: {
+                        type: ArgumentType.STRING,
+                        menu: 'servo',
+                        defaultValue: EchidnaServoPin.D4
+                    },
+                    ANGLE: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 90
+                    }
+                }
+            },
+            // {
+            //     opcode: 'playPiezo',
+            //     text: "tocar la nota [NOTE] durante [DURATION] milisegundos",
+            //     blockType: BlockType.COMMAND,
+            //     arguments: {
+            //         NOTE: {
+            //             type: ArgumentType.NOTE,
+            //             defaultValue: 60
+            //         },
+            //         DURATION: {
+            //             type: ArgumentType.STRING,
+            //             defaultValue: 1000
+            //         }
+            //     }
+            // },
+            {
+                opcode: 'readButtonReporter',
+                blockType: BlockType.BOOLEAN,
+                text: formatMessage({
+                    id: 'echidna.button',
+                    default: 'button [BUTTON] on?',
+                    description: 'button value'
+                }),
+                arguments: {
+                    BUTTON: {
+                        type: ArgumentType.STRING,
+                        menu: 'buttons',
+                        defaultValue: EchidnaButtons.SL
+                    },
+                }
+            },
+            {
+                opcode: 'digitalInReporter',
+                blockType: BlockType.BOOLEAN,
+                text: formatMessage({
+                    id: 'echidna.digitalinput',
+                    default: 'digital input [PIN] on?',
+                    description: 'digital input value'
+                }),
+                arguments: {
+                    PIN: {
+                        type: ArgumentType.STRING,
+                        menu: 'digitalin',
+                        defaultValue: 'd4'
                     }
                 },
-                {
-                    opcode: 'joystickReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.joystick',
-                        default: 'joystick [POS] reading',
-                        description: 'joystick value'
-                    }),
-                    arguments: {
-                        POS: {
-                            type: ArgumentType.STRING,
-                            menu: 'joystick',
-                            defaultValue: EchidnaJoystick.X
-                        }
+            },
+            {
+                opcode: 'analogInReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.analoginput',
+                    default: 'analog input [PIN] reading',
+                    description: 'analog input value'
+                }),
+                arguments: {
+                    PIN: {
+                        type: ArgumentType.STRING,
+                        menu: 'analogin',
+                        defaultValue: 'a4'
                     }
                 },
-                {
-                    opcode: 'lightReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.light',
-                        default: 'light sensor reading',
-                        description: 'light sensor value'
-                    }),
-                },
-                {
-                    opcode: 'tempReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.temperature',
-                        default: 'temperature sensor (ºC) reading',
-                        description: 'temperature sensor value in ºC'
-                    }),
-                },
-                {
-                    opcode: 'soundReporter',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'echidna.microphone',
-                        default: 'microphone reading',
-                        description: 'microphone reading'
-                    }),
-                },
-                {
-                    opcode: 'mkmkReporter',
-                    blockType: BlockType.BOOLEAN,
-                    text: formatMessage({
-                        id: 'echidna.mkmk',
-                        default: 'mkmk [PIN]?',
-                        description: 'makeymakey reading'
-                    }),
-                    arguments: {
-                        PIN: {
-                            type: ArgumentType.STRING,
-                            menu: 'mkmk',
-                            defaultValue: 'a0'
-                        }
+            },
+            {
+                opcode: 'accelerometerReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.accelerometer',
+                    default: 'accelerometer [POS] reading',
+                    description: 'accelerometer value'
+                }),
+                arguments: {
+                    POS: {
+                        type: ArgumentType.STRING,
+                        menu: 'accelerometer',
+                        defaultValue: EchidnaAccelerometer.X
                     }
-                },
+                }
+            },
+            {
+                opcode: 'joystickReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.joystick',
+                    default: 'joystick [POS] reading',
+                    description: 'joystick value'
+                }),
+                arguments: {
+                    POS: {
+                        type: ArgumentType.STRING,
+                        menu: 'joystick',
+                        defaultValue: EchidnaJoystick.X
+                    }
+                }
+            },
+            {
+                opcode: 'lightReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.light',
+                    default: 'light sensor reading',
+                    description: 'light sensor value'
+                }),
+            },
+            {
+                opcode: 'tempReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.temperature',
+                    default: 'temperature sensor (ºC) reading',
+                    description: 'temperature sensor value in ºC'
+                }),
+            },
+            {
+                opcode: 'soundReporter',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'echidna.microphone',
+                    default: 'microphone reading',
+                    description: 'microphone reading'
+                }),
+            },
+            {
+                opcode: 'mkmkReporter',
+                blockType: BlockType.BOOLEAN,
+                text: formatMessage({
+                    id: 'echidna.mkmk',
+                    default: 'mkmk [PIN]?',
+                    description: 'makeymakey reading'
+                }),
+                arguments: {
+                    PIN: {
+                        type: ArgumentType.STRING,
+                        menu: 'mkmk',
+                        defaultValue: 'a0'
+                    }
+                }
+            },
                 // {
                 //     opcode: 'myReporter',
                 //     blockType: BlockType.REPORTER,
