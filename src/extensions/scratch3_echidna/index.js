@@ -922,7 +922,6 @@ class Scratch3EchidnaBlocks {
             blue: parseInt(args.BLUE)
         };
         this._socket.emit('rgb', { color: c, action: 'color' });
-        this._socket.emit('rgb', { action: 'on' });
 
     }
 
