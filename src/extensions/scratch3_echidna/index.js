@@ -449,7 +449,6 @@ class Scratch3EchidnaBlocks {
 
         this.tempScale = 0.48828125;
 
-        //this._socket = io(window.location.hostname + ':' + 3000);
         this._socket = io('http://localhost:' + 12652);
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
@@ -478,11 +477,7 @@ class Scratch3EchidnaBlocks {
             })
         }
 
-
-        /////////////////////
-        //this._socket.emit('digitalInput', { id: 'd3' });
         this._socket.on('digitalInputValue', data => {
-            //console.log(data);
             this.digitalInputs[data.id] = {
                 active: true,
                 value: data.value
@@ -490,14 +485,11 @@ class Scratch3EchidnaBlocks {
         });
 
         this._socket.on('analogInputValue', (data) => {
-            //console.log(data);
             this.analogInputs[data.id] = {
                 active: true,
                 value: data.value
             }
         })
-
-        ////////////////////
 
 
         this._socket.on('button', data => {
@@ -508,7 +500,6 @@ class Scratch3EchidnaBlocks {
         })
 
         this._socket.on('joystick', data => {
-            //console.log(data);
             this.joystick.x = data.x;
             this.joystick.y = data.y;
         });
@@ -522,18 +513,10 @@ class Scratch3EchidnaBlocks {
         })
 
         this._socket.on('accelerometer', data => {
-            //console.log(data);
             this.accelerometer.x = data.x;
             this.accelerometer.y = data.y;
         });
 
-
-        // this._socket.on('button_read', data => {
-        //     console.log(data);
-        // })
-
-        // Create a new MicroBit peripheral instance
-        //this._peripheral = new Echidna(this.runtime, Scratch3EchidnaBlocks.EXTENSION_ID);
     }
 
 
@@ -676,7 +659,7 @@ class Scratch3EchidnaBlocks {
                 }
             },
             // {
-            //     opcode: 'playPiezo',
+            //     opcode: 'playNote',
             //     text: "tocar la nota [NOTE] durante [DURATION] milisegundos",
             //     blockType: BlockType.COMMAND,
             //     arguments: {
@@ -690,6 +673,21 @@ class Scratch3EchidnaBlocks {
             //         }
             //     }
             // },
+            {
+                opcode: 'playPiezo',
+                text: "emitir sonido durante [DURATION] milisegundos",
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    NOTE: {
+                        type: ArgumentType.NOTE,
+                        defaultValue: 60
+                    },
+                    DURATION: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 1000
+                    }
+                }
+            },
             {
                 opcode: 'readButtonReporter',
                 blockType: BlockType.BOOLEAN,
@@ -963,8 +961,8 @@ class Scratch3EchidnaBlocks {
         this.sleep(5);
         console.log(args);
         this._socket.emit('piezo', {
-            action: 'frequency',
-            frequency: mtof(parseInt(args.NOTE)),
+            action: 'playsound',
+            //frequency: mtof(parseInt(args.NOTE)),
             duration: parseInt(args.DURATION)
         });
     }
