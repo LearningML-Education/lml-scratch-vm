@@ -677,15 +677,42 @@ class Scratch3EchidnaBlocks {
                 opcode: 'playPiezo',
                 text: "emitir sonido durante [DURATION] milisegundos",
                 blockType: BlockType.COMMAND,
-                arguments: {
-                    NOTE: {
-                        type: ArgumentType.NOTE,
-                        defaultValue: 60
-                    },
+                arguments: {                   
                     DURATION: {
                         type: ArgumentType.STRING,
                         defaultValue: 1000
                     }
+                }
+            },
+            {
+                opcode: 'playPiezoAnalog',
+                text: "emitir sonido de intensidad [INTENSITY] durante [DURATION] milisegundos",
+                blockType: BlockType.COMMAND,
+                arguments: {
+                    
+                    DURATION: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 1000
+                    },
+                    INTENSITY: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 100
+                    },
+                }
+            },
+            {
+                opcode: 'playSong',
+                text: "tocar melodía [MELODY] a un tempo de [TEMPO] bbs",
+                blockType: BlockType.COMMAND,
+                arguments: {                    
+                    MELODY: {
+                        type: ArgumentType.STRING,
+                        defaultValue: "c e g c - - c - - c"
+                    },
+                    TEMPO: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 100
+                    },
                 }
             },
             {
@@ -959,12 +986,32 @@ class Scratch3EchidnaBlocks {
     playPiezo(args) {
         console.log(args)
         this.sleep(5);
-        console.log(args);
         this._socket.emit('piezo', {
             action: 'playsound',
             //frequency: mtof(parseInt(args.NOTE)),
             duration: parseInt(args.DURATION)
         });
+    }
+
+    playPiezoAnalog(args) {
+        console.log(args)
+        this.sleep(5);
+        this._socket.emit('piezo-analog', {
+            action: 'playsound',
+            //frequency: mtof(parseInt(args.NOTE)),
+            duration: parseInt(args.DURATION),
+            intensity: args.INTENSITY
+        });
+    }
+
+    playSong(args){
+        console.log(args);
+        this.sleep(5);
+        this._socket.emit('play-song', {
+            tempo: parseInt(args.TEMPO),
+            melody: args.MELODY
+        });
+
     }
 
     // Si temp = true, se aplica un factor de escala para calcular la temperatura
