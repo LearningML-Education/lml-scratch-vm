@@ -25,9 +25,7 @@ const builtinExtensions = {
     boost: () => require('../extensions/scratch3_boost'),
     gdxfor: () => require('../extensions/scratch3_gdx_for'),
     echidna: () => require('../extensions/scratch3_echidna'),
-    learningmlTexts: () => require('../extensions/scratch3_learningml_texts'),
-    learningmlImages: () => require('../extensions/scratch3_learningml_images'),
-    learningmlNumerical: () => require('../extensions/scratch3_learningml_numerical'),
+    learningml: () => require('../extensions/scratch3_learningml'),
 };
 
 /**
