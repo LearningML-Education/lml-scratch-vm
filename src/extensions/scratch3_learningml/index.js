@@ -4,13 +4,14 @@ const BlockType = require('../../extension-support/block-type');
 const Runtime = require('../../engine/runtime');
 const Cast = require('../../util/cast');
 const base64js = require('base64-js');
-const lmlMessageProtocol = require('../lml_message_protocol');
-const v4 = require('uuid');
-const log = require('../../util/log');
-const cast = require('../../util/cast');
 const formatMessage = require('format-message');
-const Base64Util = require('../../util/base64-util');
-const { Seq } = require("immutable");
+const { getMobilenetEncoder,
+    numericalEncoder,
+    useEncoder,
+    LMLSequential,
+    KNN } = require('lml-algorithms');
+const lmlMessageProtocol = require('../lml_message_protocol');
+
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
  * @type {string}
@@ -53,6 +54,12 @@ const InputType = {
     NUMBERS: 'numbers'
 }
 
+const ModelType = {
+    TEXT: 'text',
+    IMAGE: 'image',
+    NUMBER: 'number'
+}
+
 class Scratch3LearningMLBlocks {
     /**
      * @return {string} - the name of this extension.
@@ -74,6 +81,24 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
         this.runtime = runtime;
+        let mobilenetEncoder = getMobilenetEncoder('http://localhost:5173');
+
+        this.encoders = {
+            text: useEncoder,
+            image: mobilenetEncoder,
+            numerical: numericalEncoder
+        };
+
+        this.model = {
+            sequential: new LMLSequential(),
+            knn: new KNN()
+        }
+
+        this.dataset = new Map();
+
+        this.featureset = new Map();
+
+        this.modelType = 'TEXT';
     }
 
     encodeDataURI(asset) {
@@ -285,6 +310,26 @@ class Scratch3LearningMLBlocks {
                 },
 
                 /// COMMON BLOCKS
+
+                {
+                    opcode: 'setModelType',
+                    text: formatMessage({
+                        id: 'learningml.setModelType',
+                        default: 'Set model type to [MODEL_TYPE]',
+                        description: 'Set model type'
+                    }),
+                    arguments: {
+                        MODEL_TYPE: {
+                            type: ArgumentType.STRING,
+                            menu: 'MODEL_TYPE',
+                            defaultValue: ModelType.TEXT
+                        },
+                        VALUE: {
+                            type: ArgumentType.STRING
+                        }
+                    }
+                },
+
                 {
                     opcode: 'chooseMLAlgorithm',
                     text: formatMessage({
@@ -314,7 +359,7 @@ class Scratch3LearningMLBlocks {
                             defaultValue: SequentialHyperparam.EPOCHS
                         },
                         VALUE: {
-                            type: ArgumentType.NUMBER                        
+                            type: ArgumentType.NUMBER
                         }
                     }
                 },
@@ -332,7 +377,7 @@ class Scratch3LearningMLBlocks {
                             defaultValue: KNNHyperparam.SEQUENTIAL
                         },
                         VALUE: {
-                            type: ArgumentType.NUMBER                        
+                            type: ArgumentType.NUMBER
                         }
                     }
                 },
@@ -342,7 +387,7 @@ class Scratch3LearningMLBlocks {
                         id: 'learningml.learnAndWait',
                         default: 'Learn and wait',
                         description: 'Build a new model'
-                    }),                    
+                    }),
                 },
                 // 
                 // {
@@ -372,7 +417,12 @@ class Scratch3LearningMLBlocks {
                 KNN_HYPERPARAM: {
                     acceptReporters: true,
                     items: this.KNN_HYPERPARAM_INFO
+                },
+                MODEL_TYPE: {
+                    acceptReporters: true,
+                    items: this.MODEL_TYPE_INFO
                 }
+
             }
         };
     }
@@ -554,15 +604,19 @@ class Scratch3LearningMLBlocks {
 
     }
 
+    setModelType(args) {
+        console.log(args);
+    }
+
     chooseMLAlgorithm(args) {
         console.log(args);
     }
 
-    setSequentialHyperParam(args){
+    setSequentialHyperParam(args) {
         console.log(args);
     }
 
-    setKNNHyperParam(args){
+    setKNNHyperParam(args) {
         console.log(args);
     }
 
@@ -602,6 +656,23 @@ class Scratch3LearningMLBlocks {
                 value: KNNHyperparam.K
             }
         ]
+    }
+
+    get MODEL_TYPE_INFO() {
+        return [
+            {
+                text: 'Text',
+                value: 'text'
+            },
+            {
+                text: 'Image',
+                value: 'image'
+            },
+            {
+                text: 'Number',
+                value: 'number'
+            }
+        ];
     }
 
     // learnFromTextAndWait(args) {
