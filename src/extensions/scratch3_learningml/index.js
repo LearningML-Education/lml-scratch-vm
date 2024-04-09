@@ -10,6 +10,7 @@ const log = require('../../util/log');
 const cast = require('../../util/cast');
 const formatMessage = require('format-message');
 const Base64Util = require('../../util/base64-util');
+const { Seq } = require("immutable");
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
  * @type {string}
@@ -29,6 +30,21 @@ const VideoState = {
     /** Video turned on without default y axis mirroring. */
     ON_FLIPPED: 'on-flipped'
 };
+
+const Algorithm = {
+    SEQUENTIAL: 'sequential',
+    KNN: 'knn'
+}
+
+const SequentialHyperparam = {
+    EPOCHS: 'epochs',
+    BATCH_SIZE: 'batch size',
+    LEARNING_RATE: 'learning rate'
+}
+
+const KNNHyperparam = {
+    K: 'number of neighbors'
+}
 
 const InputType = {
     VIDEO: 'video',
@@ -201,17 +217,17 @@ class Scratch3LearningMLBlocks {
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'learningml.addimagetolabel',
-                        default: 'Add image [ENTRY] to label [LABEL]',
-                        description: 'Add a text to a label or class'
+                        default: 'Add image [ITEM] to label [LABEL]',
+                        description: 'Add an image to a label or class'
                     }),
                     arguments: {
-                        ENTRY: {
+                        ITEM: {
                             type: ArgumentType.STRING,
-                            defaultValue: 'text'
+                            defaultValue: 'image'
                         },
                         LABEL: {
                             type: ArgumentType.STRING,
-                            defaultValue: 'label'
+                            defaultValue: 'dsf'
                         }
                     }
                 },
@@ -248,9 +264,86 @@ class Scratch3LearningMLBlocks {
                         }
                     }
                 },
+                {
+                    opcode: 'addNumbersToLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.addnumberstolabel',
+                        default: 'Add numbers [ENTRY] to label [LABEL]',
+                        description: 'Add a set of numbers to a label or class'
+                    }),
+                    arguments: {
+                        ENTRY: {
+                            type: ArgumentType.STRING,
+                            defaultValue: '1,2,3,4'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
 
                 /// COMMON BLOCKS
-
+                {
+                    opcode: 'chooseMLAlgorithm',
+                    text: formatMessage({
+                        id: 'learningml.choosemlalgorithm',
+                        default: 'Use [ALGORITHM] for learning',
+                        description: 'Choose Machine Learning Algorithm to build a model'
+                    }),
+                    arguments: {
+                        ALGORITHM: {
+                            type: ArgumentType.STRING,
+                            menu: 'ALGORITHM',
+                            defaultValue: Algorithm.SEQUENTIAL
+                        }
+                    }
+                },
+                {
+                    opcode: 'setSequentialHyperParam',
+                    text: formatMessage({
+                        id: 'learningml.setSequentialHyperParam',
+                        default: 'Set [SEQUENTIAL_HYPERPARAM] to [VALUE]',
+                        description: 'Set epochs hyperparam'
+                    }),
+                    arguments: {
+                        SEQUENTIAL_HYPERPARAM: {
+                            type: ArgumentType.STRING,
+                            menu: 'SEQUENTIAL_HYPERPARAM',
+                            defaultValue: SequentialHyperparam.EPOCHS
+                        },
+                        VALUE: {
+                            type: ArgumentType.NUMBER                        
+                        }
+                    }
+                },
+                {
+                    opcode: 'setKNNHyperParam',
+                    text: formatMessage({
+                        id: 'learningml.setKNNHyperParam',
+                        default: 'Set [KNN_HYPERPARAM] to [VALUE]',
+                        description: 'Set epochs hyperparam'
+                    }),
+                    arguments: {
+                        KNN_HYPERPARAM: {
+                            type: ArgumentType.STRING,
+                            menu: 'KNN_HYPERPARAM',
+                            defaultValue: KNNHyperparam.SEQUENTIAL
+                        },
+                        VALUE: {
+                            type: ArgumentType.NUMBER                        
+                        }
+                    }
+                },
+                {
+                    opcode: 'learnAndWait',
+                    text: formatMessage({
+                        id: 'learningml.learnAndWait',
+                        default: 'Learn and wait',
+                        description: 'Build a new model'
+                    }),                    
+                },
                 // 
                 // {
                 //     opcode: 'learnFromTextAndWait',
@@ -267,6 +360,18 @@ class Scratch3LearningMLBlocks {
                 VIDEO_STATE: {
                     acceptReporters: true,
                     items: this.VIDEO_STATE_INFO
+                },
+                ALGORITHM: {
+                    acceptReporters: true,
+                    items: this.ALGORITHM_INFO
+                },
+                SEQUENTIAL_HYPERPARAM: {
+                    acceptReporters: true,
+                    items: this.SEQUENTIAL_HYPERPARAM_INFO
+                },
+                KNN_HYPERPARAM: {
+                    acceptReporters: true,
+                    items: this.KNN_HYPERPARAM_INFO
                 }
             }
         };
@@ -422,7 +527,26 @@ class Scratch3LearningMLBlocks {
 
     addImageToLabel(args) {
         console.log(args);
+        let modelType = localStorage.getItem("modelType");
+        if (modelType != 'image') {
+            return 'NO IMAGE MODEL';
+        }
+        if (args.ITEM == 'video') {
+            let video = this.runtime.ioDevices.video.provider._video;
+            if (!video) return new Promise(resolve => { resolve("video is off") });
 
+            video.height = IMAGE_SIZE;
+            video.width = IMAGE_SIZE;
+
+            let src = this.takeSnapshot(video);
+
+            return lmlMessageProtocol.lmlRequest('add_image_to_label', [src, args.LABEL])
+        } else {
+            let sprite = utils.target.sprite.costumes[args.ITEM - 1];
+            let src = this.encodeDataURI(sprite.asset);
+
+            return lmlMessageProtocol.lmlRequest('add_image_to_label', [src, args.LABEL]);
+        }
     }
 
     addNumberToLabel() {
@@ -430,8 +554,54 @@ class Scratch3LearningMLBlocks {
 
     }
 
-    chooseAlgorithm(args){
+    chooseMLAlgorithm(args) {
+        console.log(args);
+    }
 
+    setSequentialHyperParam(args){
+        console.log(args);
+    }
+
+    setKNNHyperParam(args){
+        console.log(args);
+    }
+
+    get ALGORITHM_INFO() {
+        return [{
+            text: 'Sequential',
+            value: Algorithm.SEQUENTIAL
+        },
+        {
+            text: 'KNN',
+            value: Algorithm.KNN
+        }
+        ];
+    }
+
+    get SEQUENTIAL_HYPERPARAM_INFO() {
+        return [
+            {
+                text: 'Epochs',
+                value: SequentialHyperparam.EPOCHS
+            },
+            {
+                text: 'Batch size',
+                value: SequentialHyperparam.BATCH_SIZE
+            },
+            {
+                text: 'Learning rate',
+                value: SequentialHyperparam.LEARNING_RATE
+            }
+        ]
+    }
+
+    get KNN_HYPERPARAM_INFO() {
+        return [
+            {
+                text: 'Number of neighbors',
+                value: KNNHyperparam.K
+            }
+        ]
     }
 
     // learnFromTextAndWait(args) {
