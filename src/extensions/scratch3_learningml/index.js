@@ -34,15 +34,15 @@ const VideoState = {
     ON_FLIPPED: 'on-flipped'
 };
 
-const Algorithm = {
+const Model = {
     SEQUENTIAL: 'sequential',
     KNN: 'knn'
 }
 
 const SequentialHyperparam = {
     EPOCHS: 'epochs',
-    BATCH_SIZE: 'batch size',
-    LEARNING_RATE: 'learning rate'
+    BATCH_SIZE: 'batchSize',
+    LEARNING_RATE: 'learningRate'
 }
 
 const KNNHyperparam = {
@@ -83,24 +83,27 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
         this.runtime = runtime;
-        let mobilenetEncoder = getMobilenetEncoder('http://localhost:5173');
 
-        this.encoders = {
-            text: useEncoder,
-            image: mobilenetEncoder,
-            numerical: numericalEncoder
-        };
+        this.encoder = useEncoder;
 
-        this.model = {
-            sequential: new LMLSequential(),
-            knn: new KNN()
+        this.model = new LMLSequential();
+
+        this.hyperparameters = {
+            sequential: {
+                learningRate: 0.001,
+                batchSize: 10,
+                epochs: 20
+            },
+            knn: {
+                k: 5
+            }
         }
 
         this.dataset = new Map();
 
         this.featureset = new Map();
 
-        this.modelType = 'TEXT';
+        this.modelType = 'text';
     }
 
     encodeDataURI(asset) {
@@ -333,17 +336,17 @@ class Scratch3LearningMLBlocks {
                 },
 
                 {
-                    opcode: 'chooseMLAlgorithm',
+                    opcode: 'chooseModel',
                     text: formatMessage({
-                        id: 'learningml.choosemlalgorithm',
-                        default: 'Use [ALGORITHM] for learning',
-                        description: 'Choose Machine Learning Algorithm to build a model'
+                        id: 'learningml.chooseModel',
+                        default: 'Use [MODEL] for learning',
+                        description: 'Choose Machine Learning ModelType to build a model'
                     }),
                     arguments: {
-                        ALGORITHM: {
+                        MODEL: {
                             type: ArgumentType.STRING,
-                            menu: 'ALGORITHM',
-                            defaultValue: Algorithm.SEQUENTIAL
+                            menu: 'MODEL',
+                            defaultValue: Model.SEQUENTIAL
                         }
                     }
                 },
@@ -408,9 +411,9 @@ class Scratch3LearningMLBlocks {
                     acceptReporters: true,
                     items: this.VIDEO_STATE_INFO
                 },
-                ALGORITHM: {
+                MODEL: {
                     acceptReporters: true,
-                    items: this.ALGORITHM_INFO
+                    items: this.MODEL_INFO
                 },
                 SEQUENTIAL_HYPERPARAM: {
                     acceptReporters: true,
@@ -430,21 +433,33 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyText(args) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'text') {
+        if (this.modelType != 'text') {
             return 'NO TEXT MODEL';
         }
 
-        return lmlMessageProtocol.lmlRequest("classify_text", [Cast.toString(args.TEXT)]);
+        return this.encoder([args.TEXT]).then(features => {
+            return this.model.classify(features);
+        }).then(results => {
+            console.log(results);
+            return results[0][0]
+        })
     }
 
     confidenceText(args) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'text') {
+        if (this.modelType != 'text') {
             return 'NO TEXT MODEL';
         }
 
-        return lmlMessageProtocol.lmlRequest("confidence_text", [Cast.toString(args.TEXT)]);
+        return this.encoder([args.TEXT]).then(features => {
+            return this.model.classify(features);
+        }).then(results => {
+            console.log(results);
+            let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
+            if (r.includes('.')) {
+                r = r.replace(/\.?0+$/, '');
+            }
+            return r;
+        })
     }
 
     get VIDEO_STATE_INFO() {
@@ -571,10 +586,18 @@ class Scratch3LearningMLBlocks {
     addTextToLabel(args) {
         console.log(args);
 
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'text') {
+        if (this.modelType != 'text') {
             return 'NO TEXT MODEL';
         }
+
+        if (!this.dataset.has(args.LABEL)) {
+            this.dataset.set(args.LABEL, new Set());
+        }
+
+        this.dataset.set(args.LABEL, this.dataset.get(args.LABEL).add(args.ENTRY));
+
+        console.log(this.dataset);
+
     }
 
     addImageToLabel(args) {
@@ -607,29 +630,82 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelType(args) {
-        console.log(args);
+        this.modelType = args.MODEL_TYPE
+        switch (args.MODEL_TYPE) {
+            case 'text':
+                this.encoder = useEncoder;
+                break;
+            case 'image':
+                this.encoder = getMobilenetEncoder('http://localhost:5173');
+                break;
+            case 'number':
+                this.encoder = numericalEncoder;
+        }
     }
 
-    chooseMLAlgorithm(args) {
-        console.log(args);
+    chooseModel(args) {
+        switch (args.MODEL) {
+            case 'sequential':
+                this.model = new LMLSequential;
+                break;
+            case 'knn':
+                this.model = new KNN;
+                break;
+            default:
+                this.model = new LMLSequential;
+        }
     }
 
     setSequentialHyperParam(args) {
         console.log(args);
+        switch (args.SEQUENTIAL_HYPERPARAM) {
+            case 'epochs':
+                this.hyperparameters.sequential.epochs = parseInt(args.VALUE);
+                break;
+            case 'batchSize':
+                this.hyperparameters.sequential.batchSize = parseInt(args.VALUE);
+                break;
+            case 'learningRate':
+                this.hyperparameters.sequential.learningRate = parseFloat(args.VALUE);
+                break;
+
+        }
     }
 
     setKNNHyperParam(args) {
         console.log(args);
+        set.hyperparameters.knn.K = parseInt(args.VALUE);
     }
 
-    get ALGORITHM_INFO() {
+    learnAndWait(args) {
+        this.model.setHyperParameters(this.hyperparameters[this.model.getName()]);
+        console.log(this.model);
+
+        let promises = [];
+        this.featureset = new Map();
+        this.dataset.forEach((element, key) => {
+            promises.push(this.encoder(Array.from(element)).then(features => {
+                this.featureset.set(key, features);
+            }));
+        });
+
+        console.log(this.featureset);
+
+        return Promise.all(promises).then(() => {
+            this.model.train(this.featureset).then(result => {
+                console.log(result);
+            });
+        });
+    }
+
+    get MODEL_INFO() {
         return [{
             text: 'Sequential',
-            value: Algorithm.SEQUENTIAL
+            value: ModelType.SEQUENTIAL
         },
         {
             text: 'KNN',
-            value: Algorithm.KNN
+            value: ModelType.KNN
         }
         ];
     }
