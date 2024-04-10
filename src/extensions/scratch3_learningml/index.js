@@ -431,13 +431,8 @@ class Scratch3LearningMLBlocks {
             }
         };
     }
-
-    classifyText(args) {
-        if (this.modelType != 'text') {
-            return 'NO TEXT MODEL';
-        }
-
-        return this.encoder([args.TEXT]).then(features => {
+    classify(item) {
+        return this.encoder([item]).then(features => {
             return this.model.classify(features);
         }).then(results => {
             console.log(results);
@@ -445,12 +440,8 @@ class Scratch3LearningMLBlocks {
         })
     }
 
-    confidenceText(args) {
-        if (this.modelType != 'text') {
-            return 'NO TEXT MODEL';
-        }
-
-        return this.encoder([args.TEXT]).then(features => {
+    confidence(item) {
+        return this.encoder([item]).then(features => {
             return this.model.classify(features);
         }).then(results => {
             console.log(results);
@@ -460,6 +451,24 @@ class Scratch3LearningMLBlocks {
             }
             return r;
         })
+
+    }
+
+    classifyText(args) {
+        if (this.modelType != 'text') {
+            return 'NO TEXT MODEL';
+        }
+
+        return this.classify(args.TEXT);
+    }
+
+    confidenceText(args) {
+        if (this.modelType != 'text') {
+            return 'NO TEXT MODEL';
+        }
+
+        return this.confidence(args.TEXT);
+
     }
 
     get VIDEO_STATE_INFO() {
@@ -478,7 +487,7 @@ class Scratch3LearningMLBlocks {
         ];
     }
 
-    _classifyCostumeImage(operation, args, utils) {
+    _classifyCostumeImage(args, utils, classify = true) {
         let sprite = utils.target.sprite.costumes[args.ITEM - 1];
 
         if (sprite == undefined)
@@ -486,13 +495,16 @@ class Scratch3LearningMLBlocks {
 
         let src = this.encodeDataURI(sprite.asset);
 
-        console.log(src);
+        if (classify) {
+            return this.classify(src);
+        } else {
+            return this.confidence(src);
+        }
 
-        return ;
 
     }
 
-    _classifyVideoImage(operation) {
+    _classifyVideoImage(classify = true) {
 
         if (this.runtime.ioDevices.video.provider._video != null) {
 
@@ -503,7 +515,11 @@ class Scratch3LearningMLBlocks {
 
             let src = this.takeSnapshot(video);
 
-            return lmlMessageProtocol.lmlRequest(operation, [src]);
+            if (classify) {
+                return this.classify(src);
+            } else {
+                return this.confidence(src);
+            }
 
         }
 
@@ -511,26 +527,24 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyImage(args, utils) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'image') {
+        if (this.modelType != 'image') {
             return 'NO IMAGE MODEL';
         }
         if (args.ITEM == 'video') {
-            return this._classifyVideoImage("classify_image");
+            return this._classifyVideoImage();
         } else {
-            return this._classifyCostumeImage("classify_image", args, utils);
+            return this._classifyCostumeImage(args, utils);
         }
     }
 
     confidenceImage(args, utils) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'image') {
+        if (this.modelType != 'image') {
             return 'NO IMAGE MODEL';
         }
         if (args.ITEM == 'video') {
-            return this._classifyVideoImage("confidence_image");
+            return this._classifyVideoImage(false);
         } else {
-            return this._classifyCostumeImage("confidence_image", args, utils);
+            return this._classifyCostumeImage(args, utils, false);
         }
     }
 
@@ -584,6 +598,16 @@ class Scratch3LearningMLBlocks {
         return lmlMessageProtocol.lmlRequest("confidence_numerical", [Cast.toString(args.NUMBERS)]);
     }
 
+    addItemToLabel(item, label) {
+        if (!this.dataset.has(label)) {
+            this.dataset.set(label, new Set());
+        }
+
+        this.dataset.set(label, this.dataset.get(label).add(item));
+
+        console.log(this.dataset);
+
+    }
 
     addTextToLabel(args) {
         console.log(args);
@@ -592,22 +616,20 @@ class Scratch3LearningMLBlocks {
             return 'NO TEXT MODEL';
         }
 
-        if (!this.dataset.has(args.LABEL)) {
-            this.dataset.set(args.LABEL, new Set());
-        }
-
-        this.dataset.set(args.LABEL, this.dataset.get(args.LABEL).add(args.ENTRY));
+        this.addItemToLabel(args.ENTRY, args.LABEL);
 
         console.log(this.dataset);
 
     }
 
-    addImageToLabel(args) {
+    addImageToLabel(args, utils) {
         console.log(args);
-        
+
         if (this.modelType != 'image') {
             return 'NO IMAGE MODEL';
         }
+
+        let src;
         if (args.ITEM == 'video') {
             let video = this.runtime.ioDevices.video.provider._video;
             if (!video) return new Promise(resolve => { resolve("video is off") });
@@ -615,18 +637,16 @@ class Scratch3LearningMLBlocks {
             video.height = IMAGE_SIZE;
             video.width = IMAGE_SIZE;
 
-            let src = this.takeSnapshot(video);
+            src = this.takeSnapshot(video);
 
             console.log(src);
-
-            return ;
         } else {
             let sprite = utils.target.sprite.costumes[args.ITEM - 1];
-            let src = this.encodeDataURI(sprite.asset);
+            src = this.encodeDataURI(sprite.asset);
 
             console.log(src);
-            return ;
         }
+        this.addItemToLabel(src, args.LABEL);
     }
 
     addNumberToLabel() {
