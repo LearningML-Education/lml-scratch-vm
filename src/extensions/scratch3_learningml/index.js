@@ -486,7 +486,9 @@ class Scratch3LearningMLBlocks {
 
         let src = this.encodeDataURI(sprite.asset);
 
-        return lmlMessageProtocol.lmlRequest(operation, [src]);
+        console.log(src);
+
+        return ;
 
     }
 
@@ -602,8 +604,8 @@ class Scratch3LearningMLBlocks {
 
     addImageToLabel(args) {
         console.log(args);
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'image') {
+        
+        if (this.modelType != 'image') {
             return 'NO IMAGE MODEL';
         }
         if (args.ITEM == 'video') {
@@ -615,12 +617,15 @@ class Scratch3LearningMLBlocks {
 
             let src = this.takeSnapshot(video);
 
-            return lmlMessageProtocol.lmlRequest('add_image_to_label', [src, args.LABEL])
+            console.log(src);
+
+            return ;
         } else {
             let sprite = utils.target.sprite.costumes[args.ITEM - 1];
             let src = this.encodeDataURI(sprite.asset);
 
-            return lmlMessageProtocol.lmlRequest('add_image_to_label', [src, args.LABEL]);
+            console.log(src);
+            return ;
         }
     }
 
