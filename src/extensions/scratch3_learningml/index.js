@@ -269,41 +269,41 @@ class Scratch3LearningMLBlocks {
                     blockType: BlockType.REPORTER,
                     text: formatMessage({
                         id: 'learningml.classifynumbers',
-                        default: 'Classify number [NUMBERS]',
+                        default: 'Classify number [NUMBER]',
                         description: 'classify a set of numbers'
                     }),
                     arguments: {
-                        NUMBERS: {
+                        NUMBER: {
                             type: ArgumentType.STRING,
                             defaultValue: '1,2,3,4'
                         }
                     }
                 },
                 {
-                    opcode: 'confidenceNumerical',
+                    opcode: 'confidenceNumbers',
                     blockType: BlockType.REPORTER,
                     text: formatMessage({
-                        id: 'learningml.confidencenumerical',
-                        default: 'Confidence for numbers [NUMBERS]',
+                        id: 'learningml.confidencenumbers',
+                        default: 'Confidence for numbers [NUMBER]',
                         description: 'Confidence of a classification'
                     }),
                     arguments: {
-                        NUMBERS: {
+                        NUMBER: {
                             type: ArgumentType.STRING,
                             defaultValue: '1,2,3,4'
                         }
                     }
                 },
                 {
-                    opcode: 'addNumbersToLabel',
+                    opcode: 'addNumberToLabel',
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
-                        id: 'learningml.addnumberstolabel',
-                        default: 'Add numbers [ENTRY] to label [LABEL]',
+                        id: 'learningml.addNumberToLabel',
+                        default: 'Add numbers [NUMBER] to label [LABEL]',
                         description: 'Add a set of numbers to a label or class'
                     }),
                     arguments: {
-                        ENTRY: {
+                        NUMBER: {
                             type: ArgumentType.STRING,
                             defaultValue: '1,2,3,4'
                         },
@@ -581,21 +581,20 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyNumbers(args) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'numerical') {
+        if (this.modelType != 'number') {
             return 'NO NUMERICAL MODEL';
         }
 
-        return lmlMessageProtocol.lmlRequest("classify_numerical", [Cast.toString(args.NUMBERS)]);
+        return this.classify(args.NUMBER)
+
     }
 
-    confidenceNumerical(args) {
-        let modelType = localStorage.getItem("modelType");
-        if (modelType != 'numerical') {
+    confidenceNumbers(args) {
+        if (this.modelType != 'number') {
             return 'NO NUMERICAL MODEL';
         }
 
-        return lmlMessageProtocol.lmlRequest("confidence_numerical", [Cast.toString(args.NUMBERS)]);
+        return this.confidence(args.NUMBER)
     }
 
     addItemToLabel(item, label) {
@@ -649,8 +648,40 @@ class Scratch3LearningMLBlocks {
         this.addItemToLabel(src, args.LABEL);
     }
 
-    addNumberToLabel() {
-        console.log(args);
+    fromCSV2Array(csv) {
+        return csv.split(",").map(v => parseFloat(v));
+    }
+
+    isValidNumberEntry(entry) {
+        let items = this.fromCSV2Array(entry);
+
+        // primero miramos que todas los items separados por coma sean números
+        if (items.some(item => isNaN(item))) return false;
+
+        // después comprobamos si this.dimension es nulo, lo cual significa que es
+        // la primera entrada y será la que define la dimensión de los vectores
+        if (this.dimension == undefined) {
+            this.dimension = items.length;
+        }
+
+        // por último comprobamos que la dimensión del array items coincida con this.dimension
+        if (this.dimension != items.length) return false;
+
+        // si hemos llegado hasta aquí, todo está bien
+        return true;
+
+    }
+
+    addNumberToLabel(args) {
+        if (this.modelType != 'number') {
+            return 'NO NUMBER MODEL';
+        }
+
+        if(!this.isValidNumberEntry(args.NUMBER)){
+            return 'BAD NUMBER';
+        }
+
+        this.addItemToLabel(args.NUMBER, args.LABEL);
 
     }
 
