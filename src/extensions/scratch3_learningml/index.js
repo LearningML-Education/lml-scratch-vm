@@ -149,43 +149,33 @@ class Scratch3LearningMLBlocks {
                     arguments: {
                         ITEM: {
                             type: ArgumentType.STRING,
-                            defaultValue: 'text'
+                            defaultValue: 'item'
+                        }
+                    }
+                },
+                {
+                    opcode: '_addItemToLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.addItemToLabel',
+                        default: 'Add item [ITEM] to label [LABEL]',
+                        description: 'Add a item to a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
                         }
                     }
                 },
 
                 // TEXT BLOCKS
 
-                {
-                    opcode: 'classifyText',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.classifytext',
-                        default: 'Classify text [TEXT]',
-                        description: 'classify a text'
-                    }),
-                    arguments: {
-                        TEXT: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'text'
-                        }
-                    }
-                },
-                {
-                    opcode: 'confidenceText',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.confidencetext',
-                        default: 'Confidence for text [TEXT]',
-                        description: 'Confidence of a classificatiom'
-                    }),
-                    arguments: {
-                        TEXT: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'text'
-                        }
-                    }
-                },
+
                 {
                     opcode: 'addTextToLabel',
                     blockType: BlockType.COMMAND,
@@ -241,38 +231,6 @@ class Scratch3LearningMLBlocks {
                         }
                     }
                 },
-                {
-                    opcode: 'classifyImage',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.classifyimage',
-                        default: 'Classify image [ITEM]',
-                        description: 'Classiffy image'
-                    }),
-
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'disfraz'
-                        }
-                    }
-                },
-                {
-                    opcode: 'confidenceImage',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.confidenceimage',
-                        default: 'Confidence for image [ITEM]',
-                        description: 'Confidence for image'
-                    }),
-
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'disfraz'
-                        }
-                    }
-                },
 
                 {
                     opcode: 'addImageToLabel',
@@ -296,36 +254,7 @@ class Scratch3LearningMLBlocks {
 
                 // NUMBER BLOCKS
 
-                {
-                    opcode: 'classifyNumbers',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.classifynumbers',
-                        default: 'Classify number [NUMBER]',
-                        description: 'classify a set of numbers'
-                    }),
-                    arguments: {
-                        NUMBER: {
-                            type: ArgumentType.STRING,
-                            defaultValue: '1,2,3,4'
-                        }
-                    }
-                },
-                {
-                    opcode: 'confidenceNumbers',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.confidencenumbers',
-                        default: 'Confidence for numbers [NUMBER]',
-                        description: 'Confidence of a classification'
-                    }),
-                    arguments: {
-                        NUMBER: {
-                            type: ArgumentType.STRING,
-                            defaultValue: '1,2,3,4'
-                        }
-                    }
-                },
+
                 {
                     opcode: 'addNumberToLabel',
                     blockType: BlockType.COMMAND,
@@ -511,23 +440,6 @@ class Scratch3LearningMLBlocks {
         }
     }
 
-    classifyText(args) {
-        if (this.modelType != 'text') {
-            return 'NO TEXT MODEL';
-        }
-
-        return this.classify(args.TEXT);
-    }
-
-    confidenceText(args) {
-        if (this.modelType != 'text') {
-            return 'NO TEXT MODEL';
-        }
-
-        return this.confidence(args.TEXT);
-
-    }
-
     get VIDEO_STATE_INFO() {
         return [{
             text: 'OFF',
@@ -583,27 +495,6 @@ class Scratch3LearningMLBlocks {
         return Promise.resolve("NO VIDEO");
     }
 
-    classifyImage(args, utils) {
-        if (this.modelType != 'image') {
-            return 'NO IMAGE MODEL';
-        }
-        if (args.ITEM == 'video') {
-            return this._classifyVideoImage();
-        } else {
-            return this._classifyCostumeImage(args, utils);
-        }
-    }
-
-    confidenceImage(args, utils) {
-        if (this.modelType != 'image') {
-            return 'NO IMAGE MODEL';
-        }
-        if (args.ITEM == 'video') {
-            return this._classifyVideoImage(false);
-        } else {
-            return this._classifyCostumeImage(args, utils, false);
-        }
-    }
 
     currentCostume(args, utils) {
         return utils.target.currentCostume + 1;
@@ -637,21 +528,46 @@ class Scratch3LearningMLBlocks {
         return b64Img;
     }
 
-    classifyNumbers(args) {
-        if (this.modelType != 'number') {
-            return 'NO NUMERICAL MODEL';
+    _addItemToLabel(args, utils) {
+        let item;
+        let label = args.LABEL;
+
+        switch (this.modelType) {
+            case 'text':
+                item = args.ITEM;
+                break;
+            case 'image':
+                if (args.ITEM == 'video') {
+                    let video = this.runtime.ioDevices.video.provider._video;
+                    if (!video) return new Promise(resolve => { resolve("video is off") });
+
+                    video.height = IMAGE_SIZE;
+                    video.width = IMAGE_SIZE;
+
+                    item = this.takeSnapshot(video);
+
+                } else {
+                    let sprite = utils.target.sprite.costumes[args.ITEM - 1];
+                    item = this.encodeDataURI(sprite.asset);
+                }
+                break;
+            case 'number':
+                if (!this.isValidNumberEntry(args.ITEM)) {
+                    return 'BAD NUMBER';
+                }
+                item = args.ITEM;
+                break;
         }
 
-        return this.classify(args.NUMBER)
 
-    }
-
-    confidenceNumbers(args) {
-        if (this.modelType != 'number') {
-            return 'NO NUMERICAL MODEL';
+        if (!this.dataset.has(label)) {
+            this.dataset.set(label, new Set());
         }
 
-        return this.confidence(args.NUMBER)
+        this.dataset.set(label, this.dataset.get(label).add(item));
+
+        console.log(this.dataset);
+
     }
 
     addItemToLabel(item, label) {
