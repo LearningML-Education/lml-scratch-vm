@@ -122,6 +122,38 @@ class Scratch3LearningMLBlocks {
             color3: "#61CE70",
             blocks: [
 
+                {
+                    opcode: 'classifyItem',
+                    blockType: BlockType.REPORTER,
+                    text: formatMessage({
+                        id: 'learningml.classifyItem',
+                        default: 'Classify item [ITEM]',
+                        description: 'classify an item'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        }
+                    }
+                },
+
+                {
+                    opcode: 'confidenceItem',
+                    blockType: BlockType.REPORTER,
+                    text: formatMessage({
+                        id: 'learningml.confidenceItem',
+                        default: 'Confidence for item [ITEM]',
+                        description: 'Confidence of a classificationm'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'text'
+                        }
+                    }
+                },
+
                 // TEXT BLOCKS
 
                 {
@@ -454,6 +486,31 @@ class Scratch3LearningMLBlocks {
 
     }
 
+    classifyItem(args, utils) {
+        if (this.modelType == 'image') {
+            if (args.ITEM == 'video') {
+                return this._classifyVideoImage();
+            } else {
+                return this._classifyCostumeImage(args, utils);
+            }
+        } else {
+            return this.classify(args.ITEM);
+        }
+
+    }
+
+    confidenceItem(args, utils) {
+        if (this.modelType == 'image') {
+            if (args.ITEM == 'video') {
+                return this._classifyVideoImage(false);
+            } else {
+                return this._classifyCostumeImage(args, utils, false);
+            }
+        } else {
+            return this.confidence(args.ITEM);
+        }
+    }
+
     classifyText(args) {
         if (this.modelType != 'text') {
             return 'NO TEXT MODEL';
@@ -677,7 +734,7 @@ class Scratch3LearningMLBlocks {
             return 'NO NUMBER MODEL';
         }
 
-        if(!this.isValidNumberEntry(args.NUMBER)){
+        if (!this.isValidNumberEntry(args.NUMBER)) {
             return 'BAD NUMBER';
         }
 
@@ -735,7 +792,17 @@ class Scratch3LearningMLBlocks {
     }
 
     learnAndWait(args) {
-        this.model.setHyperParameters(this.hyperparameters[this.model.getName()]);
+        switch (this.modelType) {
+            case 'sequential':
+                this.model = new LMLSequential;
+                this.model.setHyperParameters(this.hyperparameters['sequential']);
+                break;
+            case 'knn':
+                this.model = new KNN;
+                this.model.setHyperParameters(this.hyperparameters['knn']);
+                break;
+        }
+
         console.log(this.model);
 
         let promises = [];
