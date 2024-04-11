@@ -82,16 +82,23 @@ class Scratch3LearningMLBlocks {
      * @param {Runtime} runtime - the Scratch 3.0 runtime.
      */
     constructor(runtime) {
-    
+
         this.runtime = runtime;
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADER");
-            this.dataset = new Map();
+            this.reset();
+
         });
 
+        this.reset();
+
+    }
+
+    reset() {
+
         this.dataset = new Map();
-        this.featureset = new Map();
+        this.resetFeatures();
 
         this.modelType = 'text';
         this.modelName = 'sequential';
@@ -107,7 +114,16 @@ class Scratch3LearningMLBlocks {
                 k: 5
             }
         }
+    }
 
+    resetFeatures() {
+        if (this.featureset) {
+            this.featureset.forEach((element, key) => {
+                this.featureset.get(key).dispose();
+            });
+        }
+
+        this.featureset = new Map();
     }
 
     encodeDataURI(asset) {
@@ -535,7 +551,7 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelType(args) {
-        this.modelType = args.MODEL_TYPE;        
+        this.modelType = args.MODEL_TYPE;
     }
 
     chooseModel(args) {
@@ -560,23 +576,14 @@ class Scratch3LearningMLBlocks {
 
     setKNNHyperParam(args) {
         console.log(args);
-        set.hyperparameters.knn.K = parseInt(args.VALUE);
+        this.hyperparameters.knn.K = parseInt(args.VALUE);
     }
 
-    restartFeatures(){
-        this.featureset.forEach((element, key) => {
-            this.featureset.get(key).dispose();
-        });
-
-        console.log(this.featureset);
-
-        this.featureset = new Map();
-    }
 
     learnAndWait(args) {
         switch (this.modelName) {
             case 'sequential':
-                this.model = new LMLSequential;                
+                this.model = new LMLSequential;
                 this.model.setHyperParameters(this.hyperparameters['sequential']);
                 break;
             case 'knn':
@@ -585,7 +592,7 @@ class Scratch3LearningMLBlocks {
                 break;
         }
 
-        switch(this.modelType){
+        switch (this.modelType) {
             case 'text':
                 this.encoder = useEncoder;
                 break;
@@ -600,8 +607,8 @@ class Scratch3LearningMLBlocks {
         console.log(this.model);
 
         let promises = [];
-        this.restartFeatures();
-        
+        this.resetFeatures();
+
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
                 this.featureset.set(key, features);
