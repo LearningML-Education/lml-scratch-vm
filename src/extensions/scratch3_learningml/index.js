@@ -700,6 +700,7 @@ class Scratch3LearningMLBlocks {
     }
 
     chooseModel(args) {
+        console.log(args);
         switch (args.MODEL) {
             case 'sequential':
                 this.model = new LMLSequential;
@@ -756,11 +757,11 @@ class Scratch3LearningMLBlocks {
 
     get MODEL_INFO() {
         return [{
-            text: 'Sequential',
+            text: 'sequential',
             value: ModelType.SEQUENTIAL
         },
         {
-            text: 'KNN',
+            text: 'knn',
             value: ModelType.KNN
         }
         ];
