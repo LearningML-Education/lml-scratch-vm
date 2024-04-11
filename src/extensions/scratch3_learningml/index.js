@@ -82,7 +82,13 @@ class Scratch3LearningMLBlocks {
      * @param {Runtime} runtime - the Scratch 3.0 runtime.
      */
     constructor(runtime) {
+    
         this.runtime = runtime;
+
+        this.runtime.on(Runtime.PROJECT_LOADED, () => {
+            console.log("PROJECT LOADER");
+            this.dataset = new Map();
+        });
 
         this.dataset = new Map();
         this.featureset = new Map();
