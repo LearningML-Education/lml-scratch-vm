@@ -173,29 +173,6 @@ class Scratch3LearningMLBlocks {
                     }
                 },
 
-                // TEXT BLOCKS
-
-
-                {
-                    opcode: 'addTextToLabel',
-                    blockType: BlockType.COMMAND,
-                    text: formatMessage({
-                        id: 'learningml.addtexttolabel',
-                        default: 'Add text [ENTRY] to label [LABEL]',
-                        description: 'Add a text to a label or class'
-                    }),
-                    arguments: {
-                        ENTRY: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'text'
-                        },
-                        LABEL: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'label'
-                        }
-                    }
-                },
-
                 /// IMAGE BLOCKS
 
                 {
@@ -232,48 +209,6 @@ class Scratch3LearningMLBlocks {
                     }
                 },
 
-                {
-                    opcode: 'addImageToLabel',
-                    blockType: BlockType.COMMAND,
-                    text: formatMessage({
-                        id: 'learningml.addimagetolabel',
-                        default: 'Add image [ITEM] to label [LABEL]',
-                        description: 'Add an image to a label or class'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'image'
-                        },
-                        LABEL: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'dsf'
-                        }
-                    }
-                },
-
-                // NUMBER BLOCKS
-
-
-                {
-                    opcode: 'addNumberToLabel',
-                    blockType: BlockType.COMMAND,
-                    text: formatMessage({
-                        id: 'learningml.addNumberToLabel',
-                        default: 'Add numbers [NUMBER] to label [LABEL]',
-                        description: 'Add a set of numbers to a label or class'
-                    }),
-                    arguments: {
-                        NUMBER: {
-                            type: ArgumentType.STRING,
-                            defaultValue: '1,2,3,4'
-                        },
-                        LABEL: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'label'
-                        }
-                    }
-                },
 
                 /// COMMON BLOCKS
 
@@ -570,56 +505,6 @@ class Scratch3LearningMLBlocks {
 
     }
 
-    addItemToLabel(item, label) {
-        if (!this.dataset.has(label)) {
-            this.dataset.set(label, new Set());
-        }
-
-        this.dataset.set(label, this.dataset.get(label).add(item));
-
-        console.log(this.dataset);
-
-    }
-
-    addTextToLabel(args) {
-        console.log(args);
-
-        if (this.modelType != 'text') {
-            return 'NO TEXT MODEL';
-        }
-
-        this.addItemToLabel(args.ENTRY, args.LABEL);
-
-        console.log(this.dataset);
-
-    }
-
-    addImageToLabel(args, utils) {
-        console.log(args);
-
-        if (this.modelType != 'image') {
-            return 'NO IMAGE MODEL';
-        }
-
-        let src;
-        if (args.ITEM == 'video') {
-            let video = this.runtime.ioDevices.video.provider._video;
-            if (!video) return new Promise(resolve => { resolve("video is off") });
-
-            video.height = IMAGE_SIZE;
-            video.width = IMAGE_SIZE;
-
-            src = this.takeSnapshot(video);
-
-            console.log(src);
-        } else {
-            let sprite = utils.target.sprite.costumes[args.ITEM - 1];
-            src = this.encodeDataURI(sprite.asset);
-
-            console.log(src);
-        }
-        this.addItemToLabel(src, args.LABEL);
-    }
 
     fromCSV2Array(csv) {
         return csv.split(",").map(v => parseFloat(v));
@@ -642,19 +527,6 @@ class Scratch3LearningMLBlocks {
 
         // si hemos llegado hasta aquí, todo está bien
         return true;
-
-    }
-
-    addNumberToLabel(args) {
-        if (this.modelType != 'number') {
-            return 'NO NUMBER MODEL';
-        }
-
-        if (!this.isValidNumberEntry(args.NUMBER)) {
-            return 'BAD NUMBER';
-        }
-
-        this.addItemToLabel(args.NUMBER, args.LABEL);
 
     }
 
