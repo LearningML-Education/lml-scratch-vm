@@ -348,6 +348,10 @@ class Scratch3LearningMLBlocks {
         };
     }
     classify(item) {
+        if(!this.encoder){
+            return 'NO ENCODER YET';
+        }
+        
         return this.encoder([item]).then(features => {
             return this.model.classify(features);
         }).then(results => {
@@ -357,6 +361,10 @@ class Scratch3LearningMLBlocks {
     }
 
     confidence(item) {
+        if(!this.encoder){
+            return 'NO ENCODER YET';
+        }
+
         return this.encoder([item]).then(features => {
             return this.model.classify(features);
         }).then(results => {
@@ -456,7 +464,7 @@ class Scratch3LearningMLBlocks {
     }
 
     videoImage(args, utils) {
-        return InputType.VIDEO;
+        return '%__video__%';
     }
 
     videoToggle(args) {
@@ -486,13 +494,17 @@ class Scratch3LearningMLBlocks {
     _addItemToLabel(args, utils) {
         let item;
         let label = args.LABEL;
+        console.log(args.ITEM);
 
         switch (this.modelType) {
             case 'text':
+                if(typeof args.ITEM != 'string' && !(args.ITEM instanceof String)){
+                    return 'BAD STRING';
+                }
                 item = args.ITEM;
                 break;
             case 'image':
-                if (args.ITEM == 'video') {
+                if (args.ITEM == '%__video__%') {
                     let video = this.runtime.ioDevices.video.provider._video;
                     if (!video) return new Promise(resolve => { resolve("video is off") });
 
@@ -501,13 +513,15 @@ class Scratch3LearningMLBlocks {
 
                     item = this.takeSnapshot(video);
 
-                } else {
+                } else if(Number.isInteger(args.ITEM)){
                     let sprite = utils.target.sprite.costumes[args.ITEM - 1];
                     item = this.encodeDataURI(sprite.asset);
+                }else{
+                    return 'BAD IMAGE';
                 }
                 break;
             case 'number':
-                if (!this.isValidNumberEntry(args.ITEM)) {
+                if (Number.isInteger(args.ITEM) || !this.isValidNumberEntry(args.ITEM)) {
                     return 'BAD NUMBER';
                 }
                 item = args.ITEM;
