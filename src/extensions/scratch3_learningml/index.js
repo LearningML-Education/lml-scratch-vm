@@ -229,6 +229,23 @@ class Scratch3LearningMLBlocks {
                     }
                 },
 
+                // NUMBER BLOCKS
+
+                {
+                    opcode: 'setDimension',
+                    text: formatMessage({
+                        id: 'learningml.setDimension',
+                        default: 'Set dimension to [DIMENSION]',
+                        description: 'Set dimension to set of numbers recognition'
+                    }),
+                    arguments: {
+                        DIMENSION: {
+                            type: ArgumentType.NUMBER,                            
+                            defaultValue: 4
+                        }
+                    }
+                },
+
 
                 /// COMMON BLOCKS
 
@@ -494,19 +511,18 @@ class Scratch3LearningMLBlocks {
     _addItemToLabel(args, utils) {
         let item;
         let label = args.LABEL;
-        console.log(args.ITEM);
 
         switch (this.modelType) {
             case 'text':
-                if(typeof args.ITEM != 'string' && !(args.ITEM instanceof String)){
-                    return 'BAD STRING';
+                if(typeof args.ITEM != 'string' || args.ITEM == '%__video__%'){
+                    return Promise.resolve('BAD STRING');
                 }
                 item = args.ITEM;
                 break;
             case 'image':
                 if (args.ITEM == '%__video__%') {
                     let video = this.runtime.ioDevices.video.provider._video;
-                    if (!video) return new Promise(resolve => { resolve("video is off") });
+                    if (!video) return Promise.resolve("video is off");
 
                     video.height = IMAGE_SIZE;
                     video.width = IMAGE_SIZE;
@@ -517,12 +533,12 @@ class Scratch3LearningMLBlocks {
                     let sprite = utils.target.sprite.costumes[args.ITEM - 1];
                     item = this.encodeDataURI(sprite.asset);
                 }else{
-                    return 'BAD IMAGE';
+                    return Promise.resolve('BAD IMAGE');
                 }
                 break;
             case 'number':
-                if (Number.isInteger(args.ITEM) || !this.isValidNumberEntry(args.ITEM)) {
-                    return 'BAD NUMBER';
+                if (!this.isValidNumberEntry(args.ITEM)) {
+                    return Promise.resolve('BAD NUMBER OR BAD DIMENSION');
                 }
                 item = args.ITEM;
                 break;
@@ -536,6 +552,8 @@ class Scratch3LearningMLBlocks {
         this.dataset.set(label, this.dataset.get(label).add(item));
 
         console.log(this.dataset);
+
+        return Promise.resolve("OK");
 
     }
 
@@ -593,6 +611,9 @@ class Scratch3LearningMLBlocks {
         this.hyperparameters.knn.K = parseInt(args.VALUE);
     }
 
+    setDimension(args){
+        this.dimension = args.DIMENSION;
+    }
 
     learnAndWait(args) {
         switch (this.modelName) {
