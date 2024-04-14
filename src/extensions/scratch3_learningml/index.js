@@ -91,18 +91,25 @@ class Scratch3LearningMLBlocks {
 
         });
 
-        this.advanced = this.getAdvancedMode();
+        this.setAdvancedMode();
+        this.setURLModels();
         this.reset();
 
 
 
     }
 
-    getAdvancedMode() {
+    setAdvancedMode() {
         let params = new URLSearchParams(document.location.search);
-        let advanced = parseInt(params.get("advanced"));
+        this.advanced = parseInt(params.get("advanced"));
         console.log(`advanced ${this.advanced}`);
-        return advanced == 1;
+    }
+
+    setURLModels(){
+        let params = new URLSearchParams(document.location.search);
+        this.urlModels = params.get("url_models");
+        this.urlModels = (this.urlModels == null)? 'http://localhost:5173': this.urlModels;
+        console.log(`url_models ${this.urlModels}`);
     }
 
     reset() {
@@ -691,7 +698,7 @@ class Scratch3LearningMLBlocks {
                 this.encoder = useEncoder;
                 break;
             case 'image':
-                this.encoder = getMobilenetEncoder('http://localhost:5173');
+                this.encoder = getMobilenetEncoder(this.urlModels);
                 break;
             case 'number':
                 this.encoder = numericalEncoder;
