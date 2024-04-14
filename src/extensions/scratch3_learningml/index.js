@@ -174,12 +174,31 @@ class Scratch3LearningMLBlocks {
                     }
                 },
                 {
-                    opcode: '_addItemToLabel',
+                    opcode: 'addItemToLabel',
                     blockType: BlockType.COMMAND,
                     text: formatMessage({
                         id: 'learningml.addItemToLabel',
                         default: 'Add item [ITEM] to label [LABEL]',
-                        description: 'Add a item to a label or class'
+                        description: 'Add an item to a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
+                {
+                    opcode: 'removeLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.removeLabel',
+                        default: 'Remove label [LABEL]',
+                        description: 'Remove a label or class'
                     }),
                     arguments: {
                         ITEM: {
@@ -397,7 +416,7 @@ class Scratch3LearningMLBlocks {
 
     classifyItem(args, utils) {
         if (this.modelType == 'image') {
-            if (args.ITEM == 'video') {
+            if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage();
             } else {
                 return this._classifyCostumeImage(args, utils);
@@ -410,7 +429,7 @@ class Scratch3LearningMLBlocks {
 
     confidenceItem(args, utils) {
         if (this.modelType == 'image') {
-            if (args.ITEM == 'video') {
+            if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage(false);
             } else {
                 return this._classifyCostumeImage(args, utils, false);
@@ -508,7 +527,7 @@ class Scratch3LearningMLBlocks {
         return b64Img;
     }
 
-    _addItemToLabel(args, utils) {
+    addItemToLabel(args, utils) {
         let item;
         let label = args.LABEL;
 
@@ -557,6 +576,13 @@ class Scratch3LearningMLBlocks {
 
     }
 
+    removeLabel(args){
+      this.dataset.delete(args.LABEL);
+      this.featureset.delete(args.LABEL);
+      console.log(this.dataset);
+      console.log(this.featureset);
+    }
+
 
     fromCSV2Array(csv) {
         return csv.split(",").map(v => parseFloat(v));
@@ -583,6 +609,7 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelType(args) {
+        this.reset();
         this.modelType = args.MODEL_TYPE;
     }
 
@@ -650,9 +677,8 @@ class Scratch3LearningMLBlocks {
             }));
         });
 
-        console.log(this.featureset);
-
         return Promise.all(promises).then(() => {
+            console.log(this.featureset);
             this.model.train(this.featureset).then(result => {
                 console.log(result);
             });
