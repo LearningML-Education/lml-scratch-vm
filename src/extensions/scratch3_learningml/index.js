@@ -682,6 +682,9 @@ class Scratch3LearningMLBlocks {
     }
 
     learnAndWait(args) {
+        if(this.dataset.size <2 ){
+            return 'TWO OR MORE CLASSES ARE NEEDED FOR LEARNING';
+        }
         switch (this.modelName) {
             case 'sequential':
                 this.model = new LMLSequential;
