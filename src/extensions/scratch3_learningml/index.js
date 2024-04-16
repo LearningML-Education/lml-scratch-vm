@@ -12,8 +12,6 @@ const { getMobilenetEncoder,
     KNN } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 
-const lmlMessageProtocol = require('../lml_message_protocol');
-
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
  * @type {string}
@@ -94,9 +92,6 @@ class Scratch3LearningMLBlocks {
         this.setAdvancedMode();
         this.setURLModels();
         this.reset();
-
-
-
     }
 
     setAdvancedMode() {
@@ -115,6 +110,7 @@ class Scratch3LearningMLBlocks {
     reset() {
 
         this.dataset = new Map();
+        this.runtime.lmlDataset = this.dataset;
         this.resetFeatures();
 
         this.modelType = 'text';
