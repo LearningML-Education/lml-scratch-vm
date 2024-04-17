@@ -581,24 +581,6 @@ const serialize = function (runtime, targetId) {
 
     // Assemble payload and return
     obj.meta = meta;
-
-    if(runtime.lmlDataset){
-        function serializeMap(map) {
-            const serializedMap = {};
-            
-            // Convertir el mapa a un objeto JavaScript
-            map.forEach((value, key) => {
-              // Convertir el Set a un Array
-              const arrayValue = Array.from(value);
-              serializedMap[key] = arrayValue;
-            });
-            
-            // Convertir el objeto JavaScript a una cadena JSON
-            return serializedMap;
-          }        
-        obj.lmlDataset = serializeMap(runtime.lmlDataset);
-        console.log(obj.lmlDataset);
-    }
     
     return obj;
 };
