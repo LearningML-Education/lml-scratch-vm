@@ -127,6 +127,7 @@ class Scratch3LearningMLBlocks {
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
                     this.model.load('localstorage://lml').then(r => {
                         console.log(r);
+                        this.model.labels = this.runtime.lmlModel.labels;
                         console.log(this.model.model);
                     });
                 }
@@ -177,7 +178,7 @@ class Scratch3LearningMLBlocks {
     }
 
     setEncoder() {
-        switch (this.modelType) {
+        switch (this.runtime.lmlModel.modelType) {
             case 'text':
                 this.encoder = useEncoder;
                 break;
@@ -528,7 +529,7 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyItem(args, utils) {
-        if (this.modelType == 'image') {
+        if (this.runtime.lmlModel.modelType == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage();
             } else {
@@ -541,7 +542,7 @@ class Scratch3LearningMLBlocks {
     }
 
     confidenceItem(args, utils) {
-        if (this.modelType == 'image') {
+        if (this.runtime.lmlModel.modelType == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage(false);
             } else {
@@ -644,7 +645,7 @@ class Scratch3LearningMLBlocks {
         let item;
         let label = args.LABEL;
 
-        switch (this.modelType) {
+        switch (this.runtime.lmlModel.modelType) {
             case 'text':
                 if (typeof args.ITEM != 'string' || args.ITEM == '%__video__%') {
                     return Promise.resolve('BAD STRING');
@@ -676,8 +677,12 @@ class Scratch3LearningMLBlocks {
                 break;
         }
 
+        if (!this.runtime.lmlModel.labels) {
+            this.runtime.lmlModel.labels = [];
+        }
 
         if (!this.dataset.has(label)) {
+            this.runtime.lmlModel.labels.push(label);
             this.dataset.set(label, new Set());
         }
 
@@ -692,6 +697,11 @@ class Scratch3LearningMLBlocks {
     removeLabel(args) {
         this.dataset.delete(args.LABEL);
         this.featureset.delete(args.LABEL);
+        const index = this.runtime.lmlModel.labels.indexOf(args.LABEL);
+        if (index > -1) { 
+            this.runtime.lmlModel.labels.splice(index, 1); 
+        }
+        
         console.log(this.dataset);
         console.log(this.featureset);
     }
