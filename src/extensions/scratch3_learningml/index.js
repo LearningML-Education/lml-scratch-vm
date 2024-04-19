@@ -82,7 +82,6 @@ class Scratch3LearningMLBlocks {
     constructor(runtime) {
 
         this.runtime = runtime;
-        this.reset();
 
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {

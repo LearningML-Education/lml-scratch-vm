@@ -1268,7 +1268,8 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
  * @returns {Promise.<ImportedProject>} Promise that resolves to the list of targets after the project is deserialized
  */
 const deserialize = function (json, runtime, zip, isSingleSprite) {
-
+    console.log("DESERIALIZE");
+    console.log(json);
     if (json.lmlModel) {
         localStorage.setItem('modelName', json.lmlModel.modelName);
         localStorage.setItem('modelType', json.lmlModel.modelType);
@@ -1277,7 +1278,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
             localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
             localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
             localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
-            localStorage.setItem('tensorflowjs_models/lml/info', json.info);
+            localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
         }else if(json.lmlModel.modelName == 'knn'){
             // TODO
         }
