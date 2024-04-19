@@ -525,18 +525,20 @@ const serializeMonitors = function (monitors) {
     });
 };
 
-const serializeSequentialModel = function () {
+const serializeLMLModel = function (runtime) {
 
     let serializedModel = {};
 
-    if (localStorage.getItem('tensorflowjs_models/lml/weight_data')) {
-        serializedModel.modelName = localStorage.getItem('modelName');
-        serializedModel.modelType = localStorage.getItem('modelType');
+    serializedModel = runtime.lmlModel;
+
+    if (runtime.lmlModel.modelName == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
         serializedModel.weight_data = localStorage.getItem('tensorflowjs_models/lml/weight_data');
         serializedModel.weight_specs = localStorage.getItem('tensorflowjs_models/lml/weight_specs');
         serializedModel.model_metadata = localStorage.getItem('tensorflowjs_models/lml/model_metadata');
         serializedModel.model_topology = localStorage.getItem('tensorflowjs_models/lml/model_topology');
         serializedModel.info = localStorage.getItem('tensorflowjs_models/lml/info');
+    } else if(runtime.lmlModel == 'knn' /* && lo que sea*/){
+        // TODO
     }
 
     return serializedModel;
@@ -598,11 +600,8 @@ const serialize = function (runtime, targetId) {
     // Assemble payload and return
     obj.meta = meta;
 
-    if (localStorage.getItem('tensorflowjs_models/lml/weight_data')) {
-        obj.lmlModel = serializeSequentialModel();
-    }
-    if(localStorage.getItem('tensorflowjs_models/lml/knn')){
-        // TODO
+    if (runtime.lmlModel) {
+        obj.lmlModel = serializeLMLModel(runtime);
     }
 
     return obj;
@@ -1271,8 +1270,8 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
     console.log(json);
     if (json.lmlModel) {
-        localStorage.setItem('modelName', json.lmlModel.modelName);
-        localStorage.setItem('modelType', json.lmlModel.modelType);
+        runtime.lmlModel = json.lmlModel;
+        
         if (json.lmlModel.modelName == 'sequential') {            
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
             localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
