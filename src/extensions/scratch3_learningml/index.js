@@ -88,7 +88,7 @@ class Scratch3LearningMLBlocks {
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
-            that.loadModel();
+            //that.loadModel();
         });
 
         this.setAdvancedMode();
@@ -147,8 +147,8 @@ class Scratch3LearningMLBlocks {
         this.resetDataset();
         this.resetFeatures();
 
-        this.runtime.lmlModel.modelType = 'text';
-        this.runtime.lmlModel.modelName = 'sequential';
+        this.setModelType('text');
+        this.setModelName('sequential');
 
         this.runtime.lmlModel.hyperparameters = {
             sequential: {
@@ -177,8 +177,26 @@ class Scratch3LearningMLBlocks {
         this.featureset = new Map();
     }
 
-    setEncoder() {
-        switch (this.runtime.lmlModel.modelType) {
+    setModelType(modeltype) {
+        this.resetDataset();
+        this.resetFeatures();
+        this.setEncoder(modeltype);
+        this.runtime.lmlModel.modelType = modeltype;
+    }
+
+    setModelName(modelname){
+        this.runtime.lmlModel.modelName = modelname;
+        switch (modelname){
+            case 'sequential':
+                this.model = new LMLSequential;
+                break;
+            case 'knn':
+                this.model = new KNN;
+                break
+        }
+    }
+    setEncoder(modeltype) {
+        switch (modeltype) {
             case 'text':
                 this.encoder = useEncoder;
                 break;
@@ -698,10 +716,10 @@ class Scratch3LearningMLBlocks {
         this.dataset.delete(args.LABEL);
         this.featureset.delete(args.LABEL);
         const index = this.runtime.lmlModel.labels.indexOf(args.LABEL);
-        if (index > -1) { 
-            this.runtime.lmlModel.labels.splice(index, 1); 
+        if (index > -1) {
+            this.runtime.lmlModel.labels.splice(index, 1);
         }
-        
+
         console.log(this.dataset);
         console.log(this.featureset);
     }
@@ -732,13 +750,11 @@ class Scratch3LearningMLBlocks {
     }
 
     opSetModelType(args) {
-        this.resetDataset();
-        this.resetFeatures();
-        this.runtime.lmlModel.modelType = args.MODEL_TYPE;
+        this.setModelType(args.MODEL_TYPE);
     }
 
     opSetModelName(args) {
-        this.runtime.lmlModel.modelName = args.MODEL_NAME;
+        this.setModelName(args.MODEL_NAME);
     }
 
     setSequentialHyperParam(args) {
