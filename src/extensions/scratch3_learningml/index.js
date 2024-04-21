@@ -81,14 +81,15 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;
-        this.runtime.lmlModel = {};
+        this.runtime = runtime;        
         this.reset();
 
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
-            //that.loadModel();
+            if(that.runtime.lmlModel.loadModel){
+                that.loadModel();
+            }            
         });
 
         this.setAdvancedMode();
@@ -110,17 +111,9 @@ class Scratch3LearningMLBlocks {
     }
 
     loadModel() {
-        if (!this.runtime.lmlModel) return;
-
-        this.setEncoder();
-
-        if (this.runtime.lmlModel.modelName == 'sequential') {
-            this.model = new LMLSequential;
-        } else if (this.runtime.lmlModel.modelName == 'knn') {
-            this.model = new KNN;
-        }
-        this.resetDataset();
-        this.resetFeatures();
+        delete this.runtime.lmlModel['loadModel'];
+        this.setModelType(this.runtime.lmlModel.modelType);
+        this.setModelName(this.runtime.lmlModel.modelName);
 
         switch (this.runtime.lmlModel.modelName) {
             case 'sequential':
@@ -143,6 +136,7 @@ class Scratch3LearningMLBlocks {
     }
 
     reset() {
+        this.runtime.lmlModel = {};
 
         this.resetDataset();
         this.resetFeatures();

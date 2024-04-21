@@ -1269,8 +1269,9 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
     console.log(json);
-    if (json.lmlModel) {
+    if (json.lmlModel) {        
         runtime.lmlModel = json.lmlModel;
+        runtime.lmlModel.loadModel = true;
         
         if (json.lmlModel.modelName == 'sequential') {            
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
