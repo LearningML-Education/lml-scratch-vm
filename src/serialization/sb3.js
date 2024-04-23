@@ -530,6 +530,7 @@ const serializeLMLModel = function (runtime) {
     let serializedModel = {};
 
     serializedModel = runtime.lmlModel;
+    serializedModel.labels = Array.from(runtime.lmlModel.labels);
 
     if (runtime.lmlModel.modelName == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
         serializedModel.weight_data = localStorage.getItem('tensorflowjs_models/lml/weight_data');
@@ -1272,6 +1273,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     if (json.lmlModel) {        
         runtime.lmlModel = json.lmlModel;
         runtime.lmlModel.loadModel = true;
+        runtime.lmlModel.labels = new Set(json.lmlModel.labels);
         
         if (json.lmlModel.modelName == 'sequential') {            
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);

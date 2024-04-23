@@ -81,15 +81,17 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;        
+        this.runtime = runtime;
         this.reset();
 
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
-            if(that.runtime.lmlModel.loadModel){
+            if (that.runtime.lmlModel.loadModel) {
                 that.loadModel();
-            }            
+            } else {
+                that.reset();
+            }
         });
 
         this.setAdvancedMode();
@@ -120,7 +122,7 @@ class Scratch3LearningMLBlocks {
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
                     this.model.load('localstorage://lml').then(r => {
                         console.log(r);
-                        this.model.labels = this.runtime.lmlModel.labels;
+                        this.model.labels = Array.from(this.runtime.lmlModel.labels);
                         console.log(this.model.model);
                     });
                 }
@@ -178,9 +180,9 @@ class Scratch3LearningMLBlocks {
         this.runtime.lmlModel.modelType = modeltype;
     }
 
-    setModelName(modelname){
+    setModelName(modelname) {
         this.runtime.lmlModel.modelName = modelname;
-        switch (modelname){
+        switch (modelname) {
             case 'sequential':
                 this.model = new LMLSequential;
                 break;
@@ -690,11 +692,11 @@ class Scratch3LearningMLBlocks {
         }
 
         if (!this.runtime.lmlModel.labels) {
-            this.runtime.lmlModel.labels = [];
+            this.runtime.lmlModel.labels = new Set();
         }
 
         if (!this.dataset.has(label)) {
-            this.runtime.lmlModel.labels.push(label);
+            this.runtime.lmlModel.labels.add(label);
             this.dataset.set(label, new Set());
         }
 
@@ -709,10 +711,7 @@ class Scratch3LearningMLBlocks {
     removeLabel(args) {
         this.dataset.delete(args.LABEL);
         this.featureset.delete(args.LABEL);
-        const index = this.runtime.lmlModel.labels.indexOf(args.LABEL);
-        if (index > -1) {
-            this.runtime.lmlModel.labels.splice(index, 1);
-        }
+        this.runtime.lmlModel.labels.delete(args.LABEL);
 
         console.log(this.dataset);
         console.log(this.featureset);
@@ -806,9 +805,6 @@ class Scratch3LearningMLBlocks {
         console.log("DEBUG");
         console.log(this.dataset);
         console.log(this.featureset);
-        console.log(`${this.runtime.lmlModel.modelType}`);
-        console.log(`${this.runtime.lmlModel.modelName}`);
-        console.log(this.runtime.lmlModel.hyperparameters);
         console.log(this.model);
         console.log("this.runtime.lmlModel");
         console.log(this.runtime.lmlModel);
