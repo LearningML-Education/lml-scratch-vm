@@ -12,8 +12,6 @@ const { getMobilenetEncoder,
     KNN } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 
-const lmlMessageProtocol = require('../lml_message_protocol');
-
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
  * @type {string}
