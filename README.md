@@ -2,6 +2,25 @@
 
 ATENCIÓN: Se puede compilar con node 20.11.0
 
+## Kakakakaka
+
+Para activar el modo avanzado:
+
+```
+http://la.url?advanced=1
+```
+
+El encoder `mobilenet` requiere descargar los parámetros del modelo de alguna url. Por defecto la descarga de `http://localhost:5173`, que es donde se sirve la aplicación `lml-editor` y que, obviamente, sirve dichos parámetros que necesita `mobilenet`. Cuando se coloque en un servidor con un dominio distinto, esa URL se puede pasar a lml-scratch así:
+
+```
+http://la.url?url_models=http://la.url.de.los.parametros
+```
+
+El archivo donde se gestiona la descarga en local del proyecto scratch: `src/virtual-machine.js`, función `saveProjectSb3`.
+
+He tocado la función `serialize` de `src/serialization/sb3.js` para añadir el dataset que, a su vez, se ha añadido en el runtime. De esta manera se guarda dicho dataset en el fichero sb3.
+
+
 ## Repository organization
 
 - Branch `develop` has been cloned from https://github.com/scratchfoundation/scratch-vm.git, and has been uploaded to this repo in order to incorporate new code in the future. This branch match with tag tag: v2.1.11.
