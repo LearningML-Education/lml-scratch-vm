@@ -793,7 +793,7 @@ class Scratch3LearningMLBlocks {
 
         return Promise.all(promises).then(() => {
             console.log(this.featureset);
-            this.model.train(this.featureset).then(result => {
+            return this.model.train(this.featureset).then(result => {
                 console.log(result);
                 this.saveModel();
                 return 'LEARNING COMPLETED';
