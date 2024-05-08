@@ -87,7 +87,9 @@ class Scratch3LearningMLBlocks {
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
-            if (that.runtime.lmlModel.loadModel) {
+            let params = new URLSearchParams(document.location.search);
+            let loadModelFromEditor = parseInt(params.get("loadModel"));
+            if (that.runtime.lmlModel.loadModel || loadModelFromEditor) {
                 that.loadModel();
             } else {
                 that.reset();
@@ -122,7 +124,7 @@ class Scratch3LearningMLBlocks {
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
                     this.model.load('localstorage://lml').then(r => {
                         console.log(r);
-                        this.model.labels = Array.from(this.runtime.lmlModel.labels);
+                        this.model.labels = Array.from(localStorage.getItem('lml-labels').split(","));
                         console.log(this.model.model);
                     });
                 }

@@ -1271,9 +1271,11 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
     console.log(json);
     if (json.lmlModel) {        
-        runtime.lmlModel = json.lmlModel;
+        //runtime.lmlModel = json.lmlModel;
         runtime.lmlModel.loadModel = true;
-        runtime.lmlModel.labels = new Set(json.lmlModel.labels);
+        //runtime.lmlModel.labels = new Set(json.lmlModel.labels);
+        console.log("AQUIII");
+        localStorage.setItem('lml-labels', json.lmlModel.labels);
         
         if (json.lmlModel.modelName == 'sequential') {            
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
