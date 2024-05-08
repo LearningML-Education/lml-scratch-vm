@@ -61,7 +61,7 @@
     "worker-loader": "^1.1.1",
     "mtof": "^1.0.2",
     "socket.io-client": "4.7.2",
-    "lml-algorithms": "^1.0.4"
+    "lml-algorithms": "^1.0.5"
   },
   "peerDependencies": {
     "scratch-svg-renderer": "^0.2.0-prerelease"

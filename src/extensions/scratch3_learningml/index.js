@@ -99,6 +99,13 @@ class Scratch3LearningMLBlocks {
         this.setAdvancedMode();
         this.setURLModels();
 
+        this.bc = new  BroadcastChannel('lml-editor');
+        this.bc.addEventListener('message', message => {
+            if(message.data == 'uploadModel'){
+                this.loadModel();
+            }
+        })
+
     }
 
     setAdvancedMode() {
