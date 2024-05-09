@@ -159,7 +159,11 @@ class Scratch3LearningMLBlocks {
         this.resetDataset();
         this.resetFeatures();
 
-        this.setModelType('text');
+        let params = new URLSearchParams(document.location.search);
+        let modelType = params.get("modelType");
+        modelType = (modelType == null) ? 'text' : modelType;
+        this.setModelType(modelType);
+        
         this.setModelName('sequential');
 
         this.runtime.lmlModel.hyperparameters = {
