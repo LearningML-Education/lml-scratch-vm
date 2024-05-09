@@ -97,6 +97,7 @@ class Scratch3LearningMLBlocks {
         });
 
         this.setAdvancedMode();
+        this.setAutonomousMode();
         this.setURLModels();
 
         this.bc = new  BroadcastChannel('lml-editor');
@@ -112,6 +113,12 @@ class Scratch3LearningMLBlocks {
         let params = new URLSearchParams(document.location.search);
         this.advanced = parseInt(params.get("advanced"));
         console.log(`advanced ${this.advanced}`);
+    }
+
+    setAutonomousMode() {
+        let params = new URLSearchParams(document.location.search);
+        this.autonomous = parseInt(params.get("autonomous"));
+        console.log(`autonomous ${this.autonomous}`);
     }
 
     setURLModels() {
@@ -295,7 +302,7 @@ class Scratch3LearningMLBlocks {
                 }
             ]
         );
-        if (this.advanced) {
+        if (this.advanced || this.autonomous) {
             blocks = blocks.concat(
                 [
                     {
@@ -335,7 +342,15 @@ class Scratch3LearningMLBlocks {
                                 defaultValue: 'label'
                             }
                         }
-                    }
+                    },
+                    {
+                        opcode: 'learnAndWait',
+                        text: formatMessage({
+                            id: 'learningml.learnAndWait',
+                            default: 'Learn and wait',
+                            description: 'Build a new model'
+                        }),
+                    },
                 ]
             )
         }
@@ -378,7 +393,7 @@ class Scratch3LearningMLBlocks {
             ]
         );
 
-        if (this.advanced) {
+        if (this.autonomous) {
             blocks = blocks.concat(
                 [
                     {
@@ -465,16 +480,7 @@ class Scratch3LearningMLBlocks {
                                 type: ArgumentType.NUMBER
                             }
                         }
-                    },
-                    {
-                        opcode: 'learnAndWait',
-                        text: formatMessage({
-                            id: 'learningml.learnAndWait',
-                            default: 'Learn and wait',
-                            description: 'Build a new model'
-                        }),
-                    },
-
+                    },                    
                 ]
             )
         }
