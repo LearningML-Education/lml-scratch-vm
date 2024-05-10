@@ -9,7 +9,8 @@ const { getMobilenetEncoder,
     numericalEncoder,
     useEncoder,
     LMLSequential,
-    KNN } = require('lml-algorithms');
+    KNN,
+    getDatasetFromLocalStorage } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 
 /**
@@ -100,9 +101,9 @@ class Scratch3LearningMLBlocks {
         this.setAutonomousMode();
         this.setURLModels();
 
-        this.bc = new  BroadcastChannel('lml-editor');
+        this.bc = new BroadcastChannel('lml-editor');
         this.bc.addEventListener('message', message => {
-            if(message.data == 'uploadModel'){
+            if (message.data == 'uploadModel') {
                 this.loadModel();
             }
         })
@@ -133,6 +134,7 @@ class Scratch3LearningMLBlocks {
         this.setModelType(this.runtime.lmlModel.modelType);
         this.setModelName(this.runtime.lmlModel.modelName);
 
+        this.dataset = getDatasetFromLocalStorage('dataset');
         switch (this.runtime.lmlModel.modelName) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -163,7 +165,7 @@ class Scratch3LearningMLBlocks {
         let modelType = params.get("modelType");
         modelType = (modelType == null) ? 'text' : modelType;
         this.setModelType(modelType);
-        
+
         this.setModelName('sequential');
 
         this.runtime.lmlModel.hyperparameters = {
@@ -484,7 +486,7 @@ class Scratch3LearningMLBlocks {
                                 type: ArgumentType.NUMBER
                             }
                         }
-                    },                    
+                    },
                 ]
             )
         }
