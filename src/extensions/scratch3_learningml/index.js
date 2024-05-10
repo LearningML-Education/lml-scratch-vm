@@ -719,6 +719,22 @@ class Scratch3LearningMLBlocks {
         if (!this.dataset.has(label)) {
             this.runtime.lmlModel.labels.add(label);
             this.dataset.set(label, new Set());
+            this.bc.postMessage({
+                operation: 'addLabel',
+                label: label
+            }).then(r => {
+                this.bc.postMessage({
+                    operation: 'addItemToLabel',
+                    label: label,
+                    item: item
+                })
+            })
+        } else {
+            this.bc.postMessage({
+                operation: 'addItemToLabel',
+                label: label,
+                item: item
+            })
         }
 
         this.dataset.set(label, this.dataset.get(label).add(item));
