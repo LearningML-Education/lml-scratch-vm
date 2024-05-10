@@ -134,8 +134,8 @@ class Scratch3LearningMLBlocks {
         this.setModelType(this.runtime.lmlModel.modelType);
         this.setModelName(this.runtime.lmlModel.modelName);
 
-        this.dataset = getDatasetFromLocalStorage('dataset');        
-        
+        this.dataset = getDatasetFromLocalStorage('dataset');
+
         switch (this.runtime.lmlModel.modelName) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -724,13 +724,14 @@ class Scratch3LearningMLBlocks {
             this.bc.postMessage({
                 operation: 'addLabel',
                 label: label
-            }).then(r => {
+            })
+            setTimeout(() => {
                 this.bc.postMessage({
                     operation: 'addItemToLabel',
                     label: label,
                     item: item
                 })
-            })
+            }, 0);
         } else {
             this.bc.postMessage({
                 operation: 'addItemToLabel',
@@ -754,7 +755,7 @@ class Scratch3LearningMLBlocks {
 
         this.bc.postMessage({
             operation: 'removeLabel',
-            label: args.LABEL            
+            label: args.LABEL
         })
 
         console.log(this.dataset);
