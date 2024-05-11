@@ -101,9 +101,10 @@ class Scratch3LearningMLBlocks {
         this.setAutonomousMode();
         this.setURLModels();
 
-        this.bc = new BroadcastChannel('lml-editor');
-        this.bc.addEventListener('message', message => {
-            if (message.data == 'uploadModel') {
+        this.bcScratch = new BroadcastChannel('lml-scratch');
+        this.bcEditor = new BroadcastChannel('lml-editor');
+        this.bcEditor.addEventListener('message', message => {
+            if (message.data == 'updateModel') {
                 this.loadModel();
             }
         })
@@ -243,7 +244,9 @@ class Scratch3LearningMLBlocks {
     saveModel() {
         switch (this.runtime.lmlModel.modelName) {
             case 'sequential':
-                this.model.model.save('localstorage://lml');
+                this.model.model.save('localstorage://lml').then(r => {
+                    this.bcScratch.postMessage('updateModel');
+                });
                 break;
             case 'knn':
                 // TODO
@@ -721,19 +724,19 @@ class Scratch3LearningMLBlocks {
         if (!this.dataset.has(label)) {
             this.runtime.lmlModel.labels.add(label);
             this.dataset.set(label, new Set());
-            this.bc.postMessage({
+            this.bcScratch.postMessage({
                 operation: 'addLabel',
                 label: label
             })
             setTimeout(() => {
-                this.bc.postMessage({
+                this.bcScratch.postMessage({
                     operation: 'addItemToLabel',
                     label: label,
                     item: item
                 })
             }, 0);
         } else {
-            this.bc.postMessage({
+            this.bcScratch.postMessage({
                 operation: 'addItemToLabel',
                 label: label,
                 item: item
@@ -753,7 +756,7 @@ class Scratch3LearningMLBlocks {
         this.featureset.delete(args.LABEL);
         this.runtime.lmlModel.labels.delete(args.LABEL);
 
-        this.bc.postMessage({
+        this.bcScratch.postMessage({
             operation: 'removeLabel',
             label: args.LABEL
         })
