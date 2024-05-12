@@ -1270,20 +1270,20 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
     console.log(json);
-    if (json.lmlModel) {        
+    if (json.lmlModel) {
         //runtime.lmlModel = json.lmlModel;
         runtime.lmlModel.loadModel = true;
         //runtime.lmlModel.labels = new Set(json.lmlModel.labels);
         console.log("AQUIII");
         localStorage.setItem('lml-labels', json.lmlModel.labels);
-        
-        if (json.lmlModel.modelName == 'sequential') {            
+
+        if (json.lmlModel.modelName == 'sequential') {
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
             localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
             localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
             localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
             localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
-        }else if(json.lmlModel.modelName == 'knn'){
+        } else if (json.lmlModel.modelName == 'knn') {
             // TODO
         }
 

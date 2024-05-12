@@ -84,22 +84,25 @@ class Scratch3LearningMLBlocks {
 
         this.runtime = runtime;
         this.reset();
-
+                
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
+            this.reset();
+
             let params = new URLSearchParams(document.location.search);
             let loadModelFromEditor = parseInt(params.get("loadModel"));
+            /**
+             * Hay dos razones por las que se debe cargar el modelo:
+             * 1) Se ha creado un modelo en lml-editor (modo básico o avanzado) y se ha hecho clic
+             *    en el botón de Scratch (loadModelFromEditor = true)
+             * 2) Se carga un sb3 que viene con un modelo (modo básico, avanzado o autónomo)
+             *    (that.runtime.lmlModel.loadModel = true) 
+             */
             if (that.runtime.lmlModel.loadModel || loadModelFromEditor) {
                 that.loadModel();
-            } else {
-                that.reset();
             }
         });
-
-        this.setAdvancedMode();
-        this.setAutonomousMode();
-        this.setURLModels();
 
         this.bcScratch = new BroadcastChannel('lml-scratch');
         this.bcEditor = new BroadcastChannel('lml-editor');
@@ -136,14 +139,14 @@ class Scratch3LearningMLBlocks {
         this.setModelName(this.runtime.lmlModel.modelName);
 
         this.dataset = getDatasetFromLocalStorage('dataset');
+        this.model.labels = Array.from(localStorage.getItem('lml-labels').split(","));
+        this.runtime.lmlModel.labels = new Set(this.model.labels);
 
         switch (this.runtime.lmlModel.modelName) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
                     this.model.load('localstorage://lml').then(r => {
-                        console.log(r);
-                        this.model.labels = Array.from(localStorage.getItem('lml-labels').split(","));
-                        this.runtime.lmlModel.labels = new Set(this.model.labels);
+                        console.log(r);                                                
                         console.log(this.model.model);
                     });
                 }
@@ -160,6 +163,10 @@ class Scratch3LearningMLBlocks {
 
     reset() {
         this.runtime.lmlModel = {};
+        
+        this.setAdvancedMode();            
+        this.setAutonomousMode();
+        this.setURLModels();
 
         this.resetDataset();
         this.resetFeatures();
