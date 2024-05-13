@@ -5,12 +5,13 @@ const Runtime = require('../../engine/runtime');
 const Cast = require('../../util/cast');
 const base64js = require('base64-js');
 const formatMessage = require('format-message');
-const { getMobilenetEncoder,
+const { 
+    deserializeToMap,
     numericalEncoder,
     useEncoder,
     LMLSequential,
-    KNN,
-    getDatasetFromLocalStorage } = require('lml-algorithms');
+    KNN 
+} = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 
 /**
@@ -83,11 +84,13 @@ class Scratch3LearningMLBlocks {
     constructor(runtime) {
 
         this.runtime = runtime;
+        console.log("RESET EXTERNO");
         this.reset();
                 
         let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
+            console.log("RESET INTERNO");
             this.reset();
 
             let params = new URLSearchParams(document.location.search);
@@ -134,15 +137,15 @@ class Scratch3LearningMLBlocks {
     }
 
     loadModel() {
+        this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
         delete this.runtime.lmlModel['loadModel'];
-        this.setModelType(this.runtime.lmlModel.modelType);
-        this.setModelName(this.runtime.lmlModel.modelName);
+        this.setModelDataType(this.runtime.lmlModel.modelDataType);
+        this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
 
-        this.dataset = getDatasetFromLocalStorage('dataset');
-        this.model.labels = Array.from(localStorage.getItem('lml-labels').split(","));
-        this.runtime.lmlModel.labels = new Set(this.model.labels);
+        this.dataset = deserializeToMap(this.runtime.lmlModel.dataset);
+        this.model.labels = this.runtime.lmlModel.model.labels;
 
-        switch (this.runtime.lmlModel.modelName) {
+        switch (this.runtime.lmlModel.model.modelAlgorithm) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
                     this.model.load('localstorage://lml').then(r => {
@@ -171,14 +174,9 @@ class Scratch3LearningMLBlocks {
         this.resetDataset();
         this.resetFeatures();
 
-        let params = new URLSearchParams(document.location.search);
-        let modelType = params.get("modelType");
-        modelType = (modelType == null) ? 'text' : modelType;
-        this.setModelType(modelType);
-
-        this.setModelName('sequential');
-
-        this.runtime.lmlModel.hyperparameters = {
+        this.setModelDataType('text');
+        this.setModelAlgorithm('sequential');
+        this.runtime.lmlModel.model.hyperparameters = {
             sequential: {
                 learningRate: 0.001,
                 batchSize: 10,
@@ -205,16 +203,19 @@ class Scratch3LearningMLBlocks {
         this.featureset = new Map();
     }
 
-    setModelType(modeltype) {
+    setModelDataType(modeltype) {
         this.resetDataset();
         this.resetFeatures();
         this.setEncoder(modeltype);
         this.runtime.lmlModel.modelType = modeltype;
     }
 
-    setModelName(modelname) {
-        this.runtime.lmlModel.modelName = modelname;
-        switch (modelname) {
+    setModelAlgorithm(modelAlgorithm) {
+        if(!('model' in this.runtime.lmlModel)){
+            this.runtime.lmlModel.model = {};
+        }
+        this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
+        switch (modelAlgorithm) {
             case 'sequential':
                 this.model = new LMLSequential;
                 break;
@@ -223,6 +224,7 @@ class Scratch3LearningMLBlocks {
                 break
         }
     }
+
     setEncoder(modeltype) {
         switch (modeltype) {
             case 'text':
@@ -430,9 +432,9 @@ class Scratch3LearningMLBlocks {
                     },
                     /// COMMON BLOCKS
                     {
-                        opcode: 'opSetModelType',
+                        opcode: 'opsetModelDataType',
                         text: formatMessage({
-                            id: 'learningml.opSetModelType',
+                            id: 'learningml.opsetModelDataType',
                             default: 'Set model type to [MODEL_TYPE]',
                             description: 'Set model type'
                         }),
@@ -449,16 +451,16 @@ class Scratch3LearningMLBlocks {
                     },
 
                     {
-                        opcode: 'opSetModelName',
+                        opcode: 'opsetModelAlgorithm',
                         text: formatMessage({
-                            id: 'learningml.opSetModelName',
-                            default: 'Use [MODEL_NAME] for learning',
+                            id: 'learningml.opsetModelAlgorithm',
+                            default: 'Use [MODEL_ALGORITHM] for learning',
                             description: 'Choose Machine Learning ModelType to build a model'
                         }),
                         arguments: {
-                            MODEL_NAME: {
+                            MODEL_ALGORITHM: {
                                 type: ArgumentType.STRING,
-                                menu: 'MODEL_NAME_INFO',
+                                menu: 'MODEL_ALGORITHM_INFO',
                                 defaultValue: ModelName.SEQUENTIAL
                             }
                         }
@@ -524,9 +526,9 @@ class Scratch3LearningMLBlocks {
                     acceptReporters: true,
                     items: this.VIDEO_STATE_INFO
                 },
-                MODEL_NAME_INFO: {
+                MODEL_ALGORITHM_INFO: {
                     acceptReporters: true,
-                    items: this.MODEL_NAME_INFO
+                    items: this.MODEL_ALGORITHM_INFO
                 },
                 SEQUENTIAL_HYPERPARAM: {
                     acceptReporters: true,
@@ -797,12 +799,12 @@ class Scratch3LearningMLBlocks {
 
     }
 
-    opSetModelType(args) {
-        this.setModelType(args.MODEL_TYPE);
+    opsetModelDataType(args) {
+        this.setModelDataType(args.MODEL_TYPE);
     }
 
-    opSetModelName(args) {
-        this.setModelName(args.MODEL_NAME);
+    opsetModelAlgorithm(args) {
+        this.setModelAlgorithm(args.MODEL_ALGORITHM);
     }
 
     setSequentialHyperParam(args) {
@@ -866,7 +868,7 @@ class Scratch3LearningMLBlocks {
         console.log("END DEBUG");
     }
 
-    get MODEL_NAME_INFO() {
+    get MODEL_ALGORITHM_INFO() {
         return [{
             text: 'sequential',
             value: ModelName.SEQUENTIAL
