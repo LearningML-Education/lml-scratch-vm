@@ -527,11 +527,7 @@ const serializeMonitors = function (monitors) {
 
 const serializeLMLModel = function (runtime) {
 
-    let serializedModel = {};
-
-    serializedModel = runtime.lmlModel;
-
-    serializedModel.labels = Array.from(runtime.lmlModel.labels);
+    let serializedModel = runtime.lmlModel;
 
     if('dataset' in localStorage){
         serializedModel.dataset = localStorage.getItem('dataset');

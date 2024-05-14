@@ -9,6 +9,7 @@ const {
     deserializeToMap,
     numericalEncoder,
     useEncoder,
+    getMobilenetEncoder,
     LMLSequential,
     KNN
 } = require('lml-algorithms');
@@ -567,7 +568,7 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyItem(args, utils) {
-        if (this.runtime.lmlModel.modelType == 'image') {
+        if (this.runtime.lmlModel.modelDataType == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage();
             } else {
@@ -580,7 +581,7 @@ class Scratch3LearningMLBlocks {
     }
 
     confidenceItem(args, utils) {
-        if (this.runtime.lmlModel.modelType == 'image') {
+        if (this.runtime.lmlModel.modelDataType == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage(false);
             } else {
