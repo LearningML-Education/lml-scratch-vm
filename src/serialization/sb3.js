@@ -21,6 +21,8 @@ const { loadCostume } = require('../import/load-costume.js');
 const { loadSound } = require('../import/load-sound.js');
 const { deserializeCostume, deserializeSound } = require('./deserialize-assets.js');
 
+const { serializeMap, deserializeMap } = require('lml-algorithms');
+
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
 /**
@@ -527,13 +529,14 @@ const serializeMonitors = function (monitors) {
 
 const serializeLMLModel = function (runtime) {
 
+    /**
+     * Serializamos el dataset que viene en el runtime.lmlModel, para poder guardarlo en el sb3
+     */
+    runtime.lmlModel.dataset = serializeMap(runtime.lmlModel.dataset);
+
     let serializedModel = runtime.lmlModel;
 
-    if('dataset' in localStorage){
-        serializedModel.dataset = localStorage.getItem('dataset');
-    }
-
-    if (runtime.lmlModel.modelName == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
+    if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
         serializedModel.weight_data = localStorage.getItem('tensorflowjs_models/lml/weight_data');
         serializedModel.weight_specs = localStorage.getItem('tensorflowjs_models/lml/weight_specs');
         serializedModel.model_metadata = localStorage.getItem('tensorflowjs_models/lml/model_metadata');
@@ -1272,22 +1275,22 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
     console.log(json);
     if (json.lmlModel) {
-        //runtime.lmlModel = json.lmlModel;
+        // para que se use la función loadModel cuando se dispare el evento PROJECT_LOADED
         runtime.lmlModel.loadModel = true;
-        runtime.lmlModel = json.lmlModel;
-        localStorage.setItem('lml-labels', json.lmlModel.labels);
-        localStorage.setItem('dataset', json.lmlModel.dataset);
+        
+        localStorage.setItem('lmlModelMetadata', JSON.stringify(json.lmlModel));
 
-        if (json.lmlModel.modelName == 'sequential') {
+        if (json.lmlModel.model.modelAlgorithm == 'sequential') {
             localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
             localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
             localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
             localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
             localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
-        } else if (json.lmlModel.modelName == 'knn') {
+        } else if (json.lmlModel.model.modelAlgorithm == 'knn') {
             // TODO
         }
 
+        // Notifica a lml-editor para que cambie su dataset y modelo
         let bcScratch = new BroadcastChannel('lml-scratch');
         bcScratch.postMessage('rebuildEditor');
     }

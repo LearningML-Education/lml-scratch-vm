@@ -141,12 +141,20 @@ class Scratch3LearningMLBlocks {
         console.log("LOAD MODEl");
         this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
         delete this.runtime.lmlModel['loadModel'];
-        this.setModelDataType(this.runtime.lmlModel.modelDataType);
+        this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
         this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
 
         this.dataset = deserializeToMap(this.runtime.lmlModel.dataset);
-        this.model.labels = this.runtime.lmlModel.model.labels;
 
+        this.model.labels = this.runtime.lmlModel.model.labels;
+        /**
+         * `this.runtime.lmlModel.dataset` era una cadena serializada que viene del localStorage
+         * y aquí la asociamos al Mapa que se ha creado a partir de dicha cadena para que vaya
+         * actualizándose a la par que el dataset. Cuando se vaya a guardar en sb3, se procederá, 
+         * de nuevo, a la serialización del campo dataset del runtime.lmlModel.
+         */
+        this.runtime.lmlModel.dataset = this.dataset;
+        
         switch (this.runtime.lmlModel.model.modelAlgorithm) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -167,7 +175,10 @@ class Scratch3LearningMLBlocks {
     }
 
     reset() {
-        this.runtime.lmlModel = {};
+        this.runtime.lmlModel = {
+            model:{},
+            status: {}
+        };
 
         this.setAdvancedMode();
         this.setAutonomousMode();
@@ -204,7 +215,7 @@ class Scratch3LearningMLBlocks {
         this.resetDataset();
         this.resetFeatures();
         this.setEncoder(modelDataType);
-        this.runtime.lmlModel.modelDataType = modelDataType;
+        this.runtime.lmlModel.status.modelEditor = modelDataType;
     }
 
     setModelAlgorithm(modelAlgorithm) {
@@ -568,7 +579,7 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyItem(args, utils) {
-        if (this.runtime.lmlModel.modelDataType == 'image') {
+        if (this.runtime.lmlModel.status.modelEditor == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage();
             } else {
@@ -581,7 +592,7 @@ class Scratch3LearningMLBlocks {
     }
 
     confidenceItem(args, utils) {
-        if (this.runtime.lmlModel.modelDataType == 'image') {
+        if (this.runtime.lmlModel.status.modelEditor == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage(false);
             } else {
@@ -684,7 +695,7 @@ class Scratch3LearningMLBlocks {
         let item;
         let label = args.LABEL;
 
-        switch (this.runtime.lmlModel.modelDataType) {
+        switch (this.runtime.lmlModel.status.modelEditor) {
             case 'text':
                 if (typeof args.ITEM != 'string' || args.ITEM == '%__video__%') {
                     return Promise.resolve('BAD STRING');
