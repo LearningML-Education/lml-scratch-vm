@@ -139,6 +139,9 @@ class Scratch3LearningMLBlocks {
 
     loadModel() {
         console.log("LOAD MODEl");
+        if(!localStorage.getItem('lmlModelMetadata')){
+            return;
+        }
         this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
         delete this.runtime.lmlModel['loadModel'];
         this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
@@ -177,7 +180,8 @@ class Scratch3LearningMLBlocks {
     reset() {
         this.runtime.lmlModel = {
             model:{},
-            status: {}
+            status: {},
+            loadModel: (this.runtime.lmlModel && this.runtime.lmlModel.loadModel)? this.runtime.lmlModel.loadModel : false
         };
 
         this.setAdvancedMode();
