@@ -528,12 +528,13 @@ const serializeMonitors = function (monitors) {
 };
 
 const serializeLMLModel = function (runtime) {
-
     /**
      * Serializamos el dataset que viene en el runtime.lmlModel, para poder guardarlo en el sb3
      */
-    runtime.lmlModel.dataset = serializeMap(runtime.lmlModel.dataset);
-
+    if(runtime.lmlModel.dataset){
+        runtime.lmlModel.dataset = serializeMap(runtime.lmlModel.dataset);
+    }
+    
     let serializedModel = runtime.lmlModel;
 
     if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
