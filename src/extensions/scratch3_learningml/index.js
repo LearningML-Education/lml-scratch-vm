@@ -126,14 +126,14 @@ class Scratch3LearningMLBlocks {
 
     setURLModels() {
         let params = new URLSearchParams(document.location.search);
-        this.urlModels = params.get("url_models");
+        this.urlModels = params.get("url_mobilenet_models");
         this.urlModels = (this.urlModels == null) ? 'http://localhost:5173' : this.urlModels;
-        console.log(`url_models ${this.urlModels}`);
+        console.log(`url_mobilenet_models ${this.urlModels}`);
     }
 
     loadModel() {
         console.log("LOAD MODEl");
-        if(!localStorage.getItem('lmlModelMetadata')){
+        if (!localStorage.getItem('lmlModelMetadata')) {
             return;
         }
         this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
@@ -141,7 +141,7 @@ class Scratch3LearningMLBlocks {
         this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
         this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
 
-        
+
         switch (this.runtime.lmlModel.model.modelAlgorithm) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -163,25 +163,21 @@ class Scratch3LearningMLBlocks {
 
     reset() {
         this.runtime.lmlModel = {
-            model:{},
+            hyperparameters: {
+                learningRate: 0.001,
+                batchSize: 10,
+                epochs: 20
+            },
+            model: {},
             status: {},
-            loadModel: (this.runtime.lmlModel && this.runtime.lmlModel.loadModel)? this.runtime.lmlModel.loadModel : false
+            loadModel: (this.runtime.lmlModel && this.runtime.lmlModel.loadModel) ? this.runtime.lmlModel.loadModel : false
         };
 
         this.setMode();
         this.setURLModels();
 
-        this.resetDataset();
-        this.resetFeatures();
-
         this.setModelDataType('text');
         this.setModelAlgorithm('sequential');
-        this.runtime.lmlModel.model.hyperparameters = {
-            learningRate: 0.001,
-            batchSize: 10,
-            epochs: 20
-        }
-
     }
 
     resetDataset() {
@@ -201,8 +197,7 @@ class Scratch3LearningMLBlocks {
     setModelDataType(modelDataType) {
         this.resetDataset();
         this.resetFeatures();
-        this.setEncoder(modelDataType);
-        this.runtime.lmlModel.status.modelEditor = modelDataType;
+        this.setEncoder(modelDataType);        
     }
 
     setModelAlgorithm(modelAlgorithm) {
@@ -222,6 +217,7 @@ class Scratch3LearningMLBlocks {
     }
 
     setEncoder(modelDataType) {
+        this.runtime.lmlModel.status.modelEditor = modelDataType;
         switch (modelDataType) {
             case 'text':
                 this.encoder = useEncoder;
