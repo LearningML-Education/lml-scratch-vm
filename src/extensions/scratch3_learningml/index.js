@@ -118,16 +118,10 @@ class Scratch3LearningMLBlocks {
 
     }
 
-    setAdvancedMode() {
+    setMode() {
         let params = new URLSearchParams(document.location.search);
-        this.advanced = parseInt(params.get("advanced"));
-        console.log(`advanced ${this.advanced}`);
-    }
-
-    setAutonomousMode() {
-        let params = new URLSearchParams(document.location.search);
-        this.autonomous = parseInt(params.get("autonomous"));
-        console.log(`autonomous ${this.autonomous}`);
+        this.mode = params.get("mode");
+        console.log(`mode ${this.mode}`);
     }
 
     setURLModels() {
@@ -181,8 +175,7 @@ class Scratch3LearningMLBlocks {
             loadModel: (this.runtime.lmlModel && this.runtime.lmlModel.loadModel)? this.runtime.lmlModel.loadModel : false
         };
 
-        this.setAdvancedMode();
-        this.setAutonomousMode();
+        this.setMode();
         this.setURLModels();
 
         this.resetDataset();
@@ -324,7 +317,7 @@ class Scratch3LearningMLBlocks {
                 }
             ]
         );
-        if (this.advanced || this.autonomous) {
+        if (this.mode == 'advanced' || this.mode == 'autonomous') {
             blocks = blocks.concat(
                 [
                     {
@@ -415,7 +408,7 @@ class Scratch3LearningMLBlocks {
             ]
         );
 
-        if (this.autonomous) {
+        if (this.mode == 'autonomous') {
             blocks = blocks.concat(
                 [
                     {
