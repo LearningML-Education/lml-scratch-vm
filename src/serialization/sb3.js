@@ -531,19 +531,19 @@ const serializeLMLModel = function (runtime) {
     /**
      * Serializamos el dataset que viene en el runtime.lmlModel, para poder guardarlo en el sb3
      */
-    if(runtime.lmlModel.dataset){
+    if (runtime.lmlModel.dataset) {
         runtime.lmlModel.dataset = serializeMap(runtime.lmlModel.dataset);
     }
-    
+
     let serializedModel = runtime.lmlModel;
 
-    if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {        
+    if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {
         serializedModel.weight_data = localStorage.getItem('tensorflowjs_models/lml/weight_data');
         serializedModel.weight_specs = localStorage.getItem('tensorflowjs_models/lml/weight_specs');
         serializedModel.model_metadata = localStorage.getItem('tensorflowjs_models/lml/model_metadata');
         serializedModel.model_topology = localStorage.getItem('tensorflowjs_models/lml/model_topology');
         serializedModel.info = localStorage.getItem('tensorflowjs_models/lml/info');
-    } else if(runtime.lmlModel == 'knn' /* && lo que sea*/){
+    } else if (runtime.lmlModel == 'knn' /* && lo que sea*/) {
         // TODO
     }
 
@@ -1278,15 +1278,24 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     if (json.lmlModel) {
         // para que se use la función loadModel cuando se dispare el evento PROJECT_LOADED
         runtime.lmlModel.loadModel = true;
-        
+
         localStorage.setItem('lmlModelMetadata', JSON.stringify(json.lmlModel));
 
         if (json.lmlModel.model.modelAlgorithm == 'sequential') {
-            localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
-            localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
-            localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
-            localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
-            localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
+            if (json.lmlModel.weight_data != 'undefined') {
+                localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
+                localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
+                localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
+                localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
+                localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
+            }else{
+                localStorage.removeItem('tensorflowjs_models/lml/weight_data');                
+                localStorage.removeItem('tensorflowjs_models/lml/weight_specs');
+                localStorage.removeItem('tensorflowjs_models/lml/model_metadata');
+                localStorage.removeItem('tensorflowjs_models/lml/model_topology');
+                localStorage.removeItem('tensorflowjs_models/lml/info');
+            }
+
         } else if (json.lmlModel.model.modelAlgorithm == 'knn') {
             // TODO
         }
