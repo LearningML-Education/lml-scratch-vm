@@ -207,8 +207,7 @@ class Scratch3LearningMLBlocks {
         this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
         switch (modelAlgorithm) {
             case 'sequential':
-                this.model = new LMLSequential;
-                this.model.labels = this.runtime.lmlModel.model.labels;
+                this.model = new LMLSequential;               
                 break;
             case 'knn':
                 this.model = new KNN;
@@ -537,7 +536,7 @@ class Scratch3LearningMLBlocks {
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features);
+            return this.model.classify(features, this.runtime.lmlModel.model.labels);
         }).then(results => {
             console.log(results);
             return results[0][0]
@@ -550,7 +549,7 @@ class Scratch3LearningMLBlocks {
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features);
+            return this.model.classify(features, this.runtime.lmlModel.model.labels);
         }).then(results => {
             console.log(results);
             let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
