@@ -528,13 +528,7 @@ const serializeMonitors = function (monitors) {
 };
 
 const serializeLMLModel = function (runtime) {
-    /**
-     * Serializamos el dataset que viene en el runtime.lmlModel, para poder guardarlo en el sb3
-     */
-    if (runtime.lmlModel.dataset) {
-        runtime.lmlModel.dataset = serializeMap(runtime.lmlModel.dataset);
-    }
-
+   
     let serializedModel = runtime.lmlModel;
 
     if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -1277,12 +1271,10 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log(json);
     if (json.lmlModel) {
         // para que se use la función loadModel cuando se dispare el evento PROJECT_LOADED
-        runtime.lmlModel.loadModel = true;
-
-        localStorage.setItem('lmlModelMetadata', JSON.stringify(json.lmlModel));
+        runtime.lmlModel.loadModel = true;        
 
         if (json.lmlModel.model.modelAlgorithm == 'sequential') {
-            if (json.lmlModel.weight_data != 'undefined') {
+            if (json.lmlModel.weight_data != undefined) {
                 localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
                 localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
                 localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
@@ -1299,6 +1291,14 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
         } else if (json.lmlModel.model.modelAlgorithm == 'knn') {
             // TODO
         }
+
+        if ('weight_data'  in json.lmlModel) delete json.lmlModel.weight_data;
+        if ('weight_specs'  in json.lmlModel) delete json.lmlModel.weight_specs;
+        if ('model_metadata'  in json.lmlModel) delete json.lmlModel.model_metadata;
+        if ('model_topology'  in json.lmlModel) delete json.lmlModel.model_topology;
+        if ('info'  in json.lmlModel) delete json.lmlModel.info;
+
+        localStorage.setItem('lmlModelMetadata', JSON.stringify(json.lmlModel));
 
         // Notifica a lml-editor para que cambie su dataset y modelo
         let bcScratch = new BroadcastChannel('lml-scratch');

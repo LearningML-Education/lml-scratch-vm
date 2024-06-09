@@ -138,16 +138,9 @@ class Scratch3LearningMLBlocks {
         }
         this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
         delete this.runtime.lmlModel['loadModel'];
-        this.setEncoder(this.runtime.lmlModel.status.modelEditor);
+        this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
         this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
 
-        /**
-         * `this.runtime.lmlModel.dataset` era una cadena serializada que viene del localStorage
-         * y aquí la asociamos al Mapa que se ha creado a partir de dicha cadena para que vaya
-         * actualizándose a la par que el dataset. Cuando se vaya a guardar en sb3, se procederá, 
-         * de nuevo, a la serialización del campo dataset del runtime.lmlModel.
-         */
-        this.runtime.lmlModel.dataset = deserializeToMap(this.runtime.lmlModel.dataset);
         
         switch (this.runtime.lmlModel.model.modelAlgorithm) {
             case 'sequential':
@@ -192,7 +185,7 @@ class Scratch3LearningMLBlocks {
     }
 
     resetDataset() {
-        this.runtime.lmlModel.dataset = new Map();
+        this.dataset = new Map();
     }
 
     resetFeatures() {
@@ -220,6 +213,7 @@ class Scratch3LearningMLBlocks {
         switch (modelAlgorithm) {
             case 'sequential':
                 this.model = new LMLSequential;
+                this.model.labels = this.runtime.lmlModel.model.labels;
                 break;
             case 'knn':
                 this.model = new KNN;
@@ -725,9 +719,9 @@ class Scratch3LearningMLBlocks {
             this.runtime.lmlModel.model.labels = [];
         }
 
-        if (!this.runtime.lmlModel.dataset.has(label)) {
+        if (!this.dataset.has(label)) {
             this.runtime.lmlModel.model.labels.push(label);
-            this.runtime.lmlModel.dataset.set(label, new Set());
+            this.dataset.set(label, new Set());
             this.bcScratch.postMessage({
                 operation: 'addLabel',
                 label: label
@@ -747,16 +741,16 @@ class Scratch3LearningMLBlocks {
             })
         }
 
-        this.runtime.lmlModel.dataset.set(label, this.runtime.lmlModel.dataset.get(label).add(item));
+        this.dataset.set(label, this.dataset.get(label).add(item));
 
-        console.log(this.runtime.lmlModel.dataset);
+        console.log(this.dataset);
 
         return Promise.resolve("OK");
 
     }
 
     removeLabel(args) {
-        this.runtime.lmlModel.dataset.delete(args.LABEL);
+        this.dataset.delete(args.LABEL);
         this.featureset.delete(args.LABEL);
         const index = this.runtime.lmlModel.model.labels.indexOf(args.LABEL);
         if (index > -1) {
@@ -768,7 +762,7 @@ class Scratch3LearningMLBlocks {
             label: args.LABEL
         })
 
-        console.log(this.runtime.lmlModel.dataset);
+        console.log(this.dataset);
         console.log(this.featureset);
     }
 
@@ -832,7 +826,7 @@ class Scratch3LearningMLBlocks {
     }
 
     learnAndWait(args) {
-        if (this.runtime.lmlModel.dataset.size < 2) {
+        if (this.dataset.size < 2) {
             return Promise.resolve('TWO OR MORE CLASSES ARE NEEDED FOR LEARNING');
         }
         this.setModelHyperParameters();
@@ -840,7 +834,7 @@ class Scratch3LearningMLBlocks {
 
         let promises = [];
 
-        this.runtime.lmlModel.dataset.forEach((element, key) => {
+        this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
                 this.featureset.set(key, features);
             }));
@@ -858,7 +852,7 @@ class Scratch3LearningMLBlocks {
 
     debug() {
         console.log("DEBUG");
-        console.log(this.runtime.lmlModel.dataset);
+        console.log(this.dataset);
         console.log(this.featureset);
         console.log(this.model);
         console.log("this.runtime.lmlModel");
