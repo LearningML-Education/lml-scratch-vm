@@ -88,24 +88,12 @@ class Scratch3LearningMLBlocks {
         console.log("RESET EXTERNO");
         this.reset();
 
-        let that = this;
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT LOADED");
             console.log("RESET INTERNO");
             this.reset();
+            this.loadModel();
 
-            let params = new URLSearchParams(document.location.search);
-            let loadModelFromEditor = parseInt(params.get("loadModel"));
-            /**
-             * Hay dos razones por las que se debe cargar el modelo:
-             * 1) Se ha creado un modelo en lml-editor (modo básico o avanzado) y se ha hecho clic
-             *    en el botón de Scratch (loadModelFromEditor = true)
-             * 2) Se carga un sb3 que viene con un modelo (modo básico, avanzado o autónomo)
-             *    (that.runtime.lmlModel.loadModel = true) 
-             */
-            if (that.runtime.lmlModel.loadModel || loadModelFromEditor) {
-                that.loadModel();
-            }
         });
 
         this.bcScratch = new BroadcastChannel('lml-scratch');
@@ -121,6 +109,7 @@ class Scratch3LearningMLBlocks {
     setMode() {
         let params = new URLSearchParams(document.location.search);
         this.mode = params.get("mode");
+        this.runtime.mode = this.mode;
         console.log(`mode ${this.mode}`);
     }
 
@@ -132,7 +121,7 @@ class Scratch3LearningMLBlocks {
     }
 
     loadModel() {
-        console.log("LOAD MODEl");
+        console.log("LOAD MODEL");
         if (!localStorage.getItem('lmlModelMetadata')) {
             return;
         }
@@ -141,7 +130,11 @@ class Scratch3LearningMLBlocks {
         this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
         this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
 
+        this.loadParameterModel();
 
+    }
+
+    loadParameterModel() {
         switch (this.runtime.lmlModel.model.modelAlgorithm) {
             case 'sequential':
                 if ('tensorflowjs_models/lml/weight_data' in localStorage) {
@@ -158,7 +151,6 @@ class Scratch3LearningMLBlocks {
             default:
                 break;
         }
-
     }
 
     reset() {
@@ -197,7 +189,7 @@ class Scratch3LearningMLBlocks {
     setModelDataType(modelDataType) {
         this.resetDataset();
         this.resetFeatures();
-        this.setEncoder(modelDataType);        
+        this.setEncoder(modelDataType);
     }
 
     setModelAlgorithm(modelAlgorithm) {
@@ -207,7 +199,7 @@ class Scratch3LearningMLBlocks {
         this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
         switch (modelAlgorithm) {
             case 'sequential':
-                this.model = new LMLSequential;               
+                this.model = new LMLSequential;
                 break;
             case 'knn':
                 this.model = new KNN;
@@ -255,147 +247,135 @@ class Scratch3LearningMLBlocks {
     }
 
     getBlocks() {
-        let blocks = [];
-        blocks = blocks.concat(
-            [
-                {
-                    opcode: 'debug',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.debug',
-                        default: 'DEBUG',
-                        description: 'DEBUG'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'item'
-                        }
-                    }
-                },
-                {
-                    opcode: 'classifyItem',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.classifyItem',
-                        default: 'Classify item [ITEM]',
-                        description: 'classify an item'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'item'
-                        }
-                    }
-                },
-
-                {
-                    opcode: 'confidenceItem',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.confidenceItem',
-                        default: 'Confidence for item [ITEM]',
-                        description: 'Confidence of a classificationm'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'item'
-                        }
+        let blocks = [
+            {
+                opcode: 'debug',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.debug',
+                    default: 'DEBUG',
+                    description: 'DEBUG'
+                }),
+                arguments: {
+                    ITEM: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'item'
                     }
                 }
-            ]
-        );
-        if (this.mode == 'advanced' || this.mode == 'autonomous') {
-            blocks = blocks.concat(
-                [
-                    {
-                        opcode: 'addItemToLabel',
-                        blockType: BlockType.COMMAND,
-                        text: formatMessage({
-                            id: 'learningml.addItemToLabel',
-                            default: 'Add item [ITEM] to label [LABEL]',
-                            description: 'Add an item to a label or class'
-                        }),
-                        arguments: {
-                            ITEM: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'item'
-                            },
-                            LABEL: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'label'
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'removeLabel',
-                        blockType: BlockType.COMMAND,
-                        text: formatMessage({
-                            id: 'learningml.removeLabel',
-                            default: 'Remove label [LABEL]',
-                            description: 'Remove a label or class'
-                        }),
-                        arguments: {
-                            ITEM: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'item'
-                            },
-                            LABEL: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'label'
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'learnAndWait',
-                        text: formatMessage({
-                            id: 'learningml.learnAndWait',
-                            default: 'Learn and wait',
-                            description: 'Build a new model'
-                        }),
-                    },
-                ]
-            )
-        }
-
-        blocks = blocks.concat(
-            [
-                {
-                    opcode: 'currentCostume',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.currentcostume',
-                        default: 'Current costume',
-                        description: 'Current costume'
-                    }),
-                },
-                {
-                    opcode: 'videoImage',
-                    blockType: BlockType.REPORTER,
-                    text: formatMessage({
-                        id: 'learningml.videoimage',
-                        default: 'Video image',
-                        description: 'Video image'
-                    }),
-                },
-                {
-                    opcode: 'videoToggle',
-                    text: formatMessage({
-                        id: 'learningml.turnvideoonoff',
-                        default: 'Turn video [VIDEO_STATE]',
-                        description: 'Turn video On/Off'
-                    }),
-                    arguments: {
-                        VIDEO_STATE: {
-                            type: ArgumentType.NUMBER,
-                            menu: 'VIDEO_STATE',
-                            defaultValue: VideoState.ON
-                        }
+            },
+            {
+                opcode: 'classifyItem',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.classifyItem',
+                    default: 'Classify item [ITEM]',
+                    description: 'classify an item'
+                }),
+                arguments: {
+                    ITEM: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'item'
                     }
                 }
-            ]
-        );
+            },
+
+            {
+                opcode: 'confidenceItem',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.confidenceItem',
+                    default: 'Confidence for item [ITEM]',
+                    description: 'Confidence of a classificationm'
+                }),
+                arguments: {
+                    ITEM: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'item'
+                    }
+                }
+            },
+            {
+                opcode: 'addItemToLabel',
+                blockType: BlockType.COMMAND,
+                text: formatMessage({
+                    id: 'learningml.addItemToLabel',
+                    default: 'Add item [ITEM] to label [LABEL]',
+                    description: 'Add an item to a label or class'
+                }),
+                arguments: {
+                    ITEM: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'item'
+                    },
+                    LABEL: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'label'
+                    }
+                }
+            },
+            {
+                opcode: 'removeLabel',
+                blockType: BlockType.COMMAND,
+                text: formatMessage({
+                    id: 'learningml.removeLabel',
+                    default: 'Remove label [LABEL]',
+                    description: 'Remove a label or class'
+                }),
+                arguments: {
+                    ITEM: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'item'
+                    },
+                    LABEL: {
+                        type: ArgumentType.STRING,
+                        defaultValue: 'label'
+                    }
+                }
+            },
+            {
+                opcode: 'learnAndWait',
+                text: formatMessage({
+                    id: 'learningml.learnAndWait',
+                    default: 'Learn and wait',
+                    description: 'Build a new model'
+                }),
+            },
+
+            {
+                opcode: 'currentCostume',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.currentcostume',
+                    default: 'Current costume',
+                    description: 'Current costume'
+                }),
+            },
+            {
+                opcode: 'videoImage',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.videoimage',
+                    default: 'Video image',
+                    description: 'Video image'
+                }),
+            },
+            {
+                opcode: 'videoToggle',
+                text: formatMessage({
+                    id: 'learningml.turnvideoonoff',
+                    default: 'Turn video [VIDEO_STATE]',
+                    description: 'Turn video On/Off'
+                }),
+                arguments: {
+                    VIDEO_STATE: {
+                        type: ArgumentType.NUMBER,
+                        menu: 'VIDEO_STATE',
+                        defaultValue: VideoState.ON
+                    }
+                }
+            }
+        ];
+
 
         if (this.mode == 'autonomous') {
             blocks = blocks.concat(
@@ -531,8 +511,13 @@ class Scratch3LearningMLBlocks {
         };
     }
     classify(item) {
+        console.log("CLASSIFY");
         if (!this.encoder) {
             return 'NO ENCODER YET';
+        }
+
+        if(!this.model.model){
+            return 'NO MODEL YET';
         }
 
         return this.encoder([item]).then(features => {
@@ -546,6 +531,10 @@ class Scratch3LearningMLBlocks {
     confidence(item) {
         if (!this.encoder) {
             return 'NO ENCODER YET';
+        }
+
+        if(!this.model.model){
+            return 'NO MODEL YET';
         }
 
         return this.encoder([item]).then(features => {

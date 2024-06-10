@@ -1268,8 +1268,8 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
  */
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
-    console.log(json);
-    if (json.lmlModel) {
+    console.log(json && 'mode' in runtime && runtime.mode == 'autonomous');
+    if (json.lmlModel && 'mode' in runtime && runtime.mode == 'autonomous') {
         // para que se use la función loadModel cuando se dispare el evento PROJECT_LOADED
         runtime.lmlModel.loadModel = true;        
 
