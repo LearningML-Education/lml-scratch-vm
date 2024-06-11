@@ -89,11 +89,11 @@ class Scratch3LearningMLBlocks {
         this.reset();
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
-            console.log("PROJECT LOADED");
+            console.log("PROJECT_LOADED event fired");
             console.log("RESET INTERNO");
             this.reset();
             this.loadModel();
-
+            console.log("PROJECT LOADED");
         });
 
         this.bcScratch = new BroadcastChannel('lml-scratch');
@@ -108,7 +108,7 @@ class Scratch3LearningMLBlocks {
 
     setMode() {
         let params = new URLSearchParams(document.location.search);
-        this.mode = params.get("mode");
+        this.mode = (params.get("mode") == null) ? 'lml' : 'autonomous';
         this.runtime.mode = this.mode;
         console.log(`mode ${this.mode}`);
     }
@@ -295,53 +295,6 @@ class Scratch3LearningMLBlocks {
                 }
             },
             {
-                opcode: 'addItemToLabel',
-                blockType: BlockType.COMMAND,
-                text: formatMessage({
-                    id: 'learningml.addItemToLabel',
-                    default: 'Add item [ITEM] to label [LABEL]',
-                    description: 'Add an item to a label or class'
-                }),
-                arguments: {
-                    ITEM: {
-                        type: ArgumentType.STRING,
-                        defaultValue: 'item'
-                    },
-                    LABEL: {
-                        type: ArgumentType.STRING,
-                        defaultValue: 'label'
-                    }
-                }
-            },
-            {
-                opcode: 'removeLabel',
-                blockType: BlockType.COMMAND,
-                text: formatMessage({
-                    id: 'learningml.removeLabel',
-                    default: 'Remove label [LABEL]',
-                    description: 'Remove a label or class'
-                }),
-                arguments: {
-                    ITEM: {
-                        type: ArgumentType.STRING,
-                        defaultValue: 'item'
-                    },
-                    LABEL: {
-                        type: ArgumentType.STRING,
-                        defaultValue: 'label'
-                    }
-                }
-            },
-            {
-                opcode: 'learnAndWait',
-                text: formatMessage({
-                    id: 'learningml.learnAndWait',
-                    default: 'Learn and wait',
-                    description: 'Build a new model'
-                }),
-            },
-
-            {
                 opcode: 'currentCostume',
                 blockType: BlockType.REPORTER,
                 text: formatMessage({
@@ -379,22 +332,7 @@ class Scratch3LearningMLBlocks {
 
         if (this.mode == 'autonomous') {
             blocks = blocks.concat(
-                [
-                    {
-                        opcode: 'setDimension',
-                        text: formatMessage({
-                            id: 'learningml.setDimension',
-                            default: 'Set dimension to [DIMENSION]',
-                            description: 'Set dimension to set of numbers recognition'
-                        }),
-                        arguments: {
-                            DIMENSION: {
-                                type: ArgumentType.NUMBER,
-                                defaultValue: 4
-                            }
-                        }
-                    },
-                    /// COMMON BLOCKS
+                [                    
                     {
                         opcode: 'opsetModelDataType',
                         text: formatMessage({
@@ -413,7 +351,20 @@ class Scratch3LearningMLBlocks {
                             }
                         }
                     },
-
+                    {
+                        opcode: 'setDimension',
+                        text: formatMessage({
+                            id: 'learningml.setDimension',
+                            default: 'Set dimension to [DIMENSION]',
+                            description: 'Set dimension to set of numbers recognition'
+                        }),
+                        arguments: {
+                            DIMENSION: {
+                                type: ArgumentType.NUMBER,
+                                defaultValue: 4
+                            }
+                        }
+                    },
                     {
                         opcode: 'opsetModelAlgorithm',
                         text: formatMessage({
@@ -464,6 +415,52 @@ class Scratch3LearningMLBlocks {
                                 type: ArgumentType.NUMBER
                             }
                         }
+                    },
+                    {
+                        opcode: 'addItemToLabel',
+                        blockType: BlockType.COMMAND,
+                        text: formatMessage({
+                            id: 'learningml.addItemToLabel',
+                            default: 'Add item [ITEM] to label [LABEL]',
+                            description: 'Add an item to a label or class'
+                        }),
+                        arguments: {
+                            ITEM: {
+                                type: ArgumentType.STRING,
+                                defaultValue: 'item'
+                            },
+                            LABEL: {
+                                type: ArgumentType.STRING,
+                                defaultValue: 'label'
+                            }
+                        }
+                    },
+                    {
+                        opcode: 'removeLabel',
+                        blockType: BlockType.COMMAND,
+                        text: formatMessage({
+                            id: 'learningml.removeLabel',
+                            default: 'Remove label [LABEL]',
+                            description: 'Remove a label or class'
+                        }),
+                        arguments: {
+                            ITEM: {
+                                type: ArgumentType.STRING,
+                                defaultValue: 'item'
+                            },
+                            LABEL: {
+                                type: ArgumentType.STRING,
+                                defaultValue: 'label'
+                            }
+                        }
+                    },
+                    {
+                        opcode: 'learnAndWait',
+                        text: formatMessage({
+                            id: 'learningml.learnAndWait',
+                            default: 'Learn and wait',
+                            description: 'Build a new model'
+                        }),
                     },
                 ]
             )
@@ -516,7 +513,7 @@ class Scratch3LearningMLBlocks {
             return 'NO ENCODER YET';
         }
 
-        if(!this.model.model){
+        if (!this.model.model) {
             return 'NO MODEL YET';
         }
 
@@ -533,7 +530,7 @@ class Scratch3LearningMLBlocks {
             return 'NO ENCODER YET';
         }
 
-        if(!this.model.model){
+        if (!this.model.model) {
             return 'NO MODEL YET';
         }
 
