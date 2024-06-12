@@ -839,6 +839,11 @@ class Scratch3LearningMLBlocks {
         console.log("this.runtime.lmlModel");
         console.log(this.runtime.lmlModel);
         console.log("END DEBUG");
+
+    
+        this.model.loadFromZip(this.runtime.lmlModel.modelZipContent).then(() => {
+            console.log(this.model);
+        });
     }
 
     get MODEL_ALGORITHM_INFO() {
