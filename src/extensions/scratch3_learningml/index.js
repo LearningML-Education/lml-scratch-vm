@@ -10,8 +10,7 @@ const {
     numericalEncoder,
     useEncoder,
     getMobilenetEncoder,
-    LMLSequential,
-    KNN
+    LMLModelFactory,
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 
@@ -84,13 +83,10 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;
-        console.log("RESET EXTERNO");
-        this.reset();
-
+        this.runtime = runtime;        
+      
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
-            console.log("RESET INTERNO");
             this.reset();
             this.loadModel();
             console.log("PROJECT LOADED");
@@ -122,36 +118,14 @@ class Scratch3LearningMLBlocks {
 
     loadModel() {
         console.log("LOAD MODEL");
-        if (!localStorage.getItem('lmlModelMetadata')) {
-            return;
-        }
-        this.runtime.lmlModel = JSON.parse(localStorage.getItem('lmlModelMetadata'));
-        delete this.runtime.lmlModel['loadModel'];
-        this.setModelDataType(this.runtime.lmlModel.status.modelEditor);
-        this.setModelAlgorithm(this.runtime.lmlModel.model.modelAlgorithm);
-
-        this.loadParameterModel();
-
+        let that = this;
+        LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
+            that.runtime.lmlModel = result.lmlModelMetadata;
+            that.model = result.model;
+            that.setModelDataType();
+        });
     }
 
-    loadParameterModel() {
-        switch (this.runtime.lmlModel.model.modelAlgorithm) {
-            case 'sequential':
-                if ('tensorflowjs_models/lml/weight_data' in localStorage) {
-                    this.model.load('localstorage://lml').then(r => {
-                        console.log(r);
-                        console.log(this.model.model);
-                    });
-                }
-
-                break;
-            case 'knn':
-                // TODO
-                break;
-            default:
-                break;
-        }
-    }
 
     reset() {
         this.runtime.lmlModel = {
@@ -186,25 +160,14 @@ class Scratch3LearningMLBlocks {
         this.featureset = new Map();
     }
 
-    setModelDataType(modelDataType) {
+    setModelDataType() {
         this.resetDataset();
         this.resetFeatures();
-        this.setEncoder(modelDataType);
+        this.setEncoder(this.runtime.lmlModel.status.modelEditor);
     }
 
-    setModelAlgorithm(modelAlgorithm) {
-        if (!('model' in this.runtime.lmlModel)) {
-            this.runtime.lmlModel.model = {};
-        }
-        this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
-        switch (modelAlgorithm) {
-            case 'sequential':
-                this.model = new LMLSequential;
-                break;
-            case 'knn':
-                this.model = new KNN;
-                break
-        }
+    setModelAlgorithm() {
+        this.model = LMLModelFactory.createModel(this.runtime.lmlModel.model.modelAlgorithm);
     }
 
     setEncoder(modelDataType) {
@@ -226,19 +189,10 @@ class Scratch3LearningMLBlocks {
         this.model.setHyperParameters(this.runtime.lmlModel.model.hyperparameters);
     }
 
-    saveModel() {
-        switch (this.runtime.lmlModel.model.modelAlgorithm) {
-            case 'sequential':
-                this.model.model.save('localstorage://lml').then(r => {
-                    this.bcScratch.postMessage('updateModel');
-                });
-                break;
-            case 'knn':
-                // TODO
-                break;
-            default:
-                break;
-        }
+    saveModelToLocalstorage() {
+        this.model.saveToLocalstorage().then(r => {
+            this.bcScratch.postMessage('updateModel');
+        });        
     }
 
     encodeDataURI(asset) {
@@ -332,7 +286,7 @@ class Scratch3LearningMLBlocks {
 
         if (this.mode == 'autonomous') {
             blocks = blocks.concat(
-                [                    
+                [
                     {
                         opcode: 'opsetModelDataType',
                         text: formatMessage({
@@ -825,7 +779,10 @@ class Scratch3LearningMLBlocks {
             console.log(this.featureset);
             return this.model.train(this.featureset).then(result => {
                 console.log(result);
-                this.saveModel();
+                if(this.mode != 'autonomous'){
+                    this.saveModelToLocalstorage(this.mode);
+                }
+                
                 return 'LEARNING COMPLETED';
             });
         });
@@ -840,10 +797,8 @@ class Scratch3LearningMLBlocks {
         console.log(this.runtime.lmlModel);
         console.log("END DEBUG");
 
-    
-        this.model.loadFromZip(this.runtime.lmlModel.modelZipContent).then(() => {
-            console.log(this.model);
-        });
+
+        this.loadModel();
     }
 
     get MODEL_ALGORITHM_INFO() {
