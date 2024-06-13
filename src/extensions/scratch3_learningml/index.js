@@ -83,8 +83,10 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;        
-      
+        this.runtime = runtime;
+        this.setMode();
+        this.setURLModels();
+
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
             this.reset();
@@ -129,18 +131,20 @@ class Scratch3LearningMLBlocks {
 
     reset() {
         this.runtime.lmlModel = {
-            hyperparameters: {
-                learningRate: 0.001,
-                batchSize: 10,
-                epochs: 20
+            model: {
+                modelAlgorithm: 'sequential',
+                hyperparameters: {
+                    learningRate: 0.001,
+                    batchSize: 10,
+                    epochs: 20
+                },
+                labels: []
             },
-            model: {},
-            status: {},
-            loadModel: (this.runtime.lmlModel && this.runtime.lmlModel.loadModel) ? this.runtime.lmlModel.loadModel : false
-        };
-
-        this.setMode();
-        this.setURLModels();
+            status: {
+                modelEditor: 'text',
+                modelName: 'undefined'
+            }
+        }
 
         this.setModelDataType('text');
         this.setModelAlgorithm('sequential');
@@ -192,7 +196,7 @@ class Scratch3LearningMLBlocks {
     saveModelToLocalstorage() {
         this.model.saveToLocalstorage().then(r => {
             this.bcScratch.postMessage('updateModel');
-        });        
+        });
     }
 
     encodeDataURI(asset) {
@@ -779,10 +783,10 @@ class Scratch3LearningMLBlocks {
             console.log(this.featureset);
             return this.model.train(this.featureset).then(result => {
                 console.log(result);
-                if(this.mode != 'autonomous'){
+                if (this.mode != 'autonomous') {
                     this.saveModelToLocalstorage(this.mode);
                 }
-                
+
                 return 'LEARNING COMPLETED';
             });
         });
@@ -797,8 +801,6 @@ class Scratch3LearningMLBlocks {
         console.log(this.runtime.lmlModel);
         console.log("END DEBUG");
 
-
-        this.loadModel();
     }
 
     get MODEL_ALGORITHM_INFO() {
