@@ -528,18 +528,10 @@ const serializeMonitors = function (monitors) {
 };
 
 const serializeLMLModel = function (runtime) {
+    console.log("SERIALIZE MODEL");
    
     let serializedModel = runtime.lmlModel;
 
-    if (runtime.lmlModel.model.modelAlgorithm == 'sequential' && 'tensorflowjs_models/lml/weight_data' in localStorage) {
-        serializedModel.weight_data = localStorage.getItem('tensorflowjs_models/lml/weight_data');
-        serializedModel.weight_specs = localStorage.getItem('tensorflowjs_models/lml/weight_specs');
-        serializedModel.model_metadata = localStorage.getItem('tensorflowjs_models/lml/model_metadata');
-        serializedModel.model_topology = localStorage.getItem('tensorflowjs_models/lml/model_topology');
-        serializedModel.info = localStorage.getItem('tensorflowjs_models/lml/info');
-    } else if (runtime.lmlModel == 'knn' /* && lo que sea*/) {
-        // TODO
-    }
 
     return serializedModel;
 }
@@ -600,9 +592,9 @@ const serialize = function (runtime, targetId) {
     // Assemble payload and return
     obj.meta = meta;
 
-    if (runtime.lmlModel) {
-        obj.lmlModel = serializeLMLModel(runtime);
-    }
+    // if (runtime.lmlModel) {
+    //     obj.lmlModel = serializeLMLModel(runtime);
+    // }
 
     return obj;
 };
@@ -1268,43 +1260,7 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
  */
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
-    console.log(json && 'mode' in runtime && runtime.mode == 'autonomous');
-    if (json.lmlModel && 'mode' in runtime && runtime.mode == 'autonomous') {
-        // para que se use la función loadModel cuando se dispare el evento PROJECT_LOADED
-        runtime.lmlModel.loadModel = true;        
-
-        if (json.lmlModel.model.modelAlgorithm == 'sequential') {
-            if (json.lmlModel.weight_data != undefined) {
-                localStorage.setItem('tensorflowjs_models/lml/weight_data', json.lmlModel.weight_data);
-                localStorage.setItem('tensorflowjs_models/lml/weight_specs', json.lmlModel.weight_specs);
-                localStorage.setItem('tensorflowjs_models/lml/model_metadata', json.lmlModel.model_metadata);
-                localStorage.setItem('tensorflowjs_models/lml/model_topology', json.lmlModel.model_topology);
-                localStorage.setItem('tensorflowjs_models/lml/info', json.lmlModel.info);
-            }else{
-                localStorage.removeItem('tensorflowjs_models/lml/weight_data');                
-                localStorage.removeItem('tensorflowjs_models/lml/weight_specs');
-                localStorage.removeItem('tensorflowjs_models/lml/model_metadata');
-                localStorage.removeItem('tensorflowjs_models/lml/model_topology');
-                localStorage.removeItem('tensorflowjs_models/lml/info');
-            }
-
-        } else if (json.lmlModel.model.modelAlgorithm == 'knn') {
-            // TODO
-        }
-
-        if ('weight_data'  in json.lmlModel) delete json.lmlModel.weight_data;
-        if ('weight_specs'  in json.lmlModel) delete json.lmlModel.weight_specs;
-        if ('model_metadata'  in json.lmlModel) delete json.lmlModel.model_metadata;
-        if ('model_topology'  in json.lmlModel) delete json.lmlModel.model_topology;
-        if ('info'  in json.lmlModel) delete json.lmlModel.info;
-
-        localStorage.setItem('lmlModelMetadata', JSON.stringify(json.lmlModel));
-
-        // Notifica a lml-editor para que cambie su dataset y modelo
-        let bcScratch = new BroadcastChannel('lml-scratch');
-        bcScratch.postMessage('rebuildEditor');
-    }
-
+    
     const extensions = {
         extensionIDs: new Set(),
         extensionURLs: new Map()
