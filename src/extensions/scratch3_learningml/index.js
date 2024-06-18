@@ -124,7 +124,10 @@ class Scratch3LearningMLBlocks {
         LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModel = result.lmlModelMetadata;
             that.model = result.model;
-            that.setModelDataType(that.runtime.lmlModel.status.modelEditor);
+            that.setModelDataType(that.runtime.lmlModel.status.modelEditor); 
+            if(result.loadedFrom == 'disk'){
+                alert("Model Loaded from disk");
+            }           
         });
     }
 
