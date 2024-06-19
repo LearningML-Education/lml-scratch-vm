@@ -13,6 +13,7 @@ const {
     LMLModelFactory,
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
+const Swal = require("sweetalert2");
 
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
@@ -59,7 +60,7 @@ const InputType = {
 const ModelType = {
     TEXT: 'text',
     IMAGE: 'image',
-    NUMBER: 'number'
+    NUMBER: 'numerical'
 }
 
 class Scratch3LearningMLBlocks {
@@ -100,8 +101,39 @@ class Scratch3LearningMLBlocks {
             if (message.data == 'updateModel') {
                 this.loadModel();
             }
+
+            if (message.data == 'showModelInfo') {
+                this.showModelInfo();
+            }
         })
 
+    }
+
+    showModelInfo() {
+        Swal.fire({
+            title: "Información sobre el Modelo",
+            html: `                    
+                <p>
+                    <b>Nombre</b>: ${this.runtime.lmlModel.status.modelName}
+                </p>
+                ${('dimension' in this.runtime.lmlModel.status && this.runtime.lmlModel.status.modelEditor == 'numerical') ?
+                    '<p><b>Dimensión:</b> ' + this.runtime.lmlModel.status.dimension + '</p>' :
+                    ''
+                }
+                <p>
+                    <b>Tipo de dato:</b> ${this.runtime.lmlModel.status.modelEditor}
+                </p> 
+                <p>
+                    <b>Algoritmo:</b> ${this.runtime.lmlModel.model.modelAlgorithm}
+                </p>
+                <p>
+                    <b>Etiquetas:</b> ${this.runtime.lmlModel.model.labels.join(",")}
+                </p> 
+                <p>
+                    <b>Hiperparámetros:</b> ${JSON.stringify(this.runtime.lmlModel.model.hyperparameters)}
+                </p>                 
+          `,
+        });
     }
 
     setMode() {
@@ -124,15 +156,38 @@ class Scratch3LearningMLBlocks {
         LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModel = result.lmlModelMetadata;
             that.model = result.model;
-            that.setModelDataType(that.runtime.lmlModel.status.modelEditor); 
-            if(result.loadedFrom == 'disk'){
-                alert("Model Loaded from disk");
-            }           
+            that.setModelDataType(that.runtime.lmlModel.status.modelEditor);
+            if (result.loadedFrom == 'disk') {
+                this.showModelInfo();
+            }
         });
     }
 
 
+    // {
+    //     "model": {
+    //         "modelAlgorithm": "sequential",
+    //         "labels": [
+    //             "0",
+    //             "1",
+    //             "2",
+    //             "3"
+    //         ],
+    //         "hyperParameters": {
+    //             "learningRate": 0.001,
+    //             "batchSize": 10,
+    //             "epochs": 20
+    //         }
+    //     },
+    //     "status": {
+    //         "modelEditor": "numerical",
+    //         "modelName": "sample-2d",
+    //         "dimension": 2
+    //     }
+    // }
+
     reset() {
+        this.runtime.modelZipContent = null;
         this.runtime.lmlModel = {
             model: {
                 modelAlgorithm: 'sequential',
@@ -173,8 +228,9 @@ class Scratch3LearningMLBlocks {
         this.setEncoder(modelDataType);
     }
 
-    setModelAlgorithm() {
-        this.model = LMLModelFactory.createModel(this.runtime.lmlModel.model.modelAlgorithm);
+    setModelAlgorithm(modelAlgorithm) {
+        this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
+        this.model = LMLModelFactory.createModel(modelAlgorithm);
     }
 
     setEncoder(modelDataType) {
@@ -719,14 +775,14 @@ class Scratch3LearningMLBlocks {
         // primero miramos que todas los items separados por coma sean números
         if (items.some(item => isNaN(item))) return false;
 
-        // después comprobamos si this.dimension es nulo, lo cual significa que es
+        // después comprobamos si this.runtime.lmlModel.status.dimension es nulo, lo cual significa que es
         // la primera entrada y será la que define la dimensión de los vectores
-        if (this.dimension == undefined) {
-            this.dimension = items.length;
+        if (this.runtime.lmlModel.status.dimension == undefined) {
+            this.runtime.lmlModel.status.dimension = items.length;
         }
 
-        // por último comprobamos que la dimensión del array items coincida con this.dimension
-        if (this.dimension != items.length) return false;
+        // por último comprobamos que la dimensión del array items coincida con this.runtime.lmlModel.status.dimension
+        if (this.runtime.lmlModel.status.dimension != items.length) return false;
 
         // si hemos llegado hasta aquí, todo está bien
         return true;
@@ -745,13 +801,13 @@ class Scratch3LearningMLBlocks {
         console.log(args);
         switch (args.SEQUENTIAL_HYPERPARAM) {
             case 'epochs':
-                this.runtime.lmlModel.model.hyperparameters.sequential.epochs = parseInt(args.VALUE);
+                this.runtime.lmlModel.model.hyperparameters.epochs = parseInt(args.VALUE);
                 break;
             case 'batchSize':
-                this.runtime.lmlModel.model.hyperparameters.sequential.batchSize = parseInt(args.VALUE);
+                this.runtime.lmlModel.model.hyperparameters.batchSize = parseInt(args.VALUE);
                 break;
             case 'learningRate':
-                this.runtime.lmlModel.model.hyperparameters.sequential.learningRate = parseFloat(args.VALUE);
+                this.runtime.lmlModel.model.hyperparameters.learningRate = parseFloat(args.VALUE);
                 break;
 
         }
@@ -760,11 +816,11 @@ class Scratch3LearningMLBlocks {
 
     setKNNHyperParam(args) {
         console.log(args);
-        this.runtime.lmlModel.model.hyperparameters.knn.K = parseInt(args.VALUE);
+        this.runtime.lmlModel.model.hyperparameters.K = parseInt(args.VALUE);
     }
 
     setDimension(args) {
-        this.dimension = args.DIMENSION;
+        this.runtime.lmlModel.status.dimension = args.DIMENSION;
     }
 
     learnAndWait(args) {
@@ -855,8 +911,8 @@ class Scratch3LearningMLBlocks {
                 value: 'image'
             },
             {
-                text: 'Number',
-                value: 'number'
+                text: 'Numerical',
+                value: 'numerical'
             }
         ];
     }
