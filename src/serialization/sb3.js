@@ -21,8 +21,6 @@ const { loadCostume } = require('../import/load-costume.js');
 const { loadSound } = require('../import/load-sound.js');
 const { deserializeCostume, deserializeSound } = require('./deserialize-assets.js');
 
-const { serializeMap, deserializeMap } = require('lml-algorithms');
-
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 
 /**
@@ -527,15 +525,6 @@ const serializeMonitors = function (monitors) {
     });
 };
 
-const serializeLMLModel = function (runtime) {
-    console.log("SERIALIZE MODEL");
-   
-    let serializedModel = runtime.lmlModel;
-
-
-    return serializedModel;
-}
-
 /**
  * Serializes the specified VM runtime.
  * @param {!Runtime} runtime VM runtime instance to be serialized.
@@ -592,9 +581,10 @@ const serialize = function (runtime, targetId) {
     // Assemble payload and return
     obj.meta = meta;
 
-    // if (runtime.lmlModel) {
-    //     obj.lmlModel = serializeLMLModel(runtime);
-    // }
+    if ('lmlModel' in runtime) {
+        console.log('SERIALIZE MODEL');
+        obj.lmlModel = runtime.lmlModel;
+    }
 
     return obj;
 };
@@ -1260,7 +1250,9 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
  */
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
-    
+
+    runtime.lmlModel = json.lmlModel;
+
     const extensions = {
         extensionIDs: new Set(),
         extensionURLs: new Map()

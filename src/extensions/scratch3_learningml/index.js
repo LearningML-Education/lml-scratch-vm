@@ -114,23 +114,23 @@ class Scratch3LearningMLBlocks {
             title: "Información sobre el Modelo",
             html: `                    
                 <p>
-                    <b>Nombre</b>: ${this.runtime.lmlModel.status.modelName}
+                    <b>Nombre</b>: ${this.runtime.lmlModelMetadata.status.modelName}
                 </p>
-                ${('dimension' in this.runtime.lmlModel.status && this.runtime.lmlModel.status.modelEditor == 'numerical') ?
-                    '<p><b>Dimensión:</b> ' + this.runtime.lmlModel.status.dimension + '</p>' :
+                ${('dimension' in this.runtime.lmlModelMetadata.status && this.runtime.lmlModelMetadata.status.modelEditor == 'numerical') ?
+                    '<p><b>Dimensión:</b> ' + this.runtime.lmlModelMetadata.status.dimension + '</p>' :
                     ''
                 }
                 <p>
-                    <b>Tipo de dato:</b> ${this.runtime.lmlModel.status.modelEditor}
+                    <b>Tipo de dato:</b> ${this.runtime.lmlModelMetadata.status.modelEditor}
                 </p> 
                 <p>
-                    <b>Algoritmo:</b> ${this.runtime.lmlModel.model.modelAlgorithm}
+                    <b>Algoritmo:</b> ${this.runtime.lmlModelMetadata.model.modelAlgorithm}
                 </p>
                 <p>
-                    <b>Etiquetas:</b> ${this.runtime.lmlModel.model.labels.join(",")}
+                    <b>Etiquetas:</b> ${this.runtime.lmlModelMetadata.model.labels.join(",")}
                 </p> 
                 <p>
-                    <b>Hiperparámetros:</b> ${JSON.stringify(this.runtime.lmlModel.model.hyperparameters)}
+                    <b>Hiperparámetros:</b> ${JSON.stringify(this.runtime.lmlModelMetadata.model.hyperparameters)}
                 </p>                 
           `,
         });
@@ -154,9 +154,9 @@ class Scratch3LearningMLBlocks {
         console.log("LOAD MODEL");
         let that = this;
         LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
-            that.runtime.lmlModel = result.lmlModelMetadata;
+            that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             that.model = result.model;
-            that.setModelDataType(that.runtime.lmlModel.status.modelEditor);
+            that.setModelDataType(that.runtime.lmlModelMetadata.status.modelEditor);
             if (result.loadedFrom == 'disk') {
                 this.showModelInfo();
             }
@@ -188,7 +188,7 @@ class Scratch3LearningMLBlocks {
 
     reset() {
         this.runtime.modelZipContent = null;
-        this.runtime.lmlModel = {
+        this.runtime.lmlModelMetadata = {
             model: {
                 modelAlgorithm: 'sequential',
                 hyperparameters: {
@@ -229,12 +229,12 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelAlgorithm(modelAlgorithm) {
-        this.runtime.lmlModel.model.modelAlgorithm = modelAlgorithm;
+        this.runtime.lmlModelMetadata.model.modelAlgorithm = modelAlgorithm;
         this.model = LMLModelFactory.createModel(modelAlgorithm);
     }
 
     setEncoder(modelDataType) {
-        this.runtime.lmlModel.status.modelEditor = modelDataType;
+        this.runtime.lmlModelMetadata.status.modelEditor = modelDataType;
         switch (modelDataType) {
             case 'text':
                 this.encoder = useEncoder;
@@ -249,7 +249,7 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelHyperParameters() {
-        this.model.setHyperParameters(this.runtime.lmlModel.model.hyperparameters);
+        this.model.setHyperParameters(this.runtime.lmlModelMetadata.model.hyperparameters);
     }
 
     saveModelToLocalstorage() {
@@ -535,7 +535,7 @@ class Scratch3LearningMLBlocks {
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features, this.runtime.lmlModel.model.labels);
+            return this.model.classify(features, this.runtime.lmlModelMetadata.model.labels);
         }).then(results => {
             console.log(results);
             return results[0][0]
@@ -552,7 +552,7 @@ class Scratch3LearningMLBlocks {
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features, this.runtime.lmlModel.model.labels);
+            return this.model.classify(features, this.runtime.lmlModelMetadata.model.labels);
         }).then(results => {
             console.log(results);
             let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
@@ -565,7 +565,7 @@ class Scratch3LearningMLBlocks {
     }
 
     classifyItem(args, utils) {
-        if (this.runtime.lmlModel.status.modelEditor == 'image') {
+        if (this.runtime.lmlModelMetadata.status.modelEditor == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage();
             } else {
@@ -578,7 +578,7 @@ class Scratch3LearningMLBlocks {
     }
 
     confidenceItem(args, utils) {
-        if (this.runtime.lmlModel.status.modelEditor == 'image') {
+        if (this.runtime.lmlModelMetadata.status.modelEditor == 'image') {
             if (args.ITEM == '%__video__%') {
                 return this._classifyVideoImage(false);
             } else {
@@ -681,7 +681,7 @@ class Scratch3LearningMLBlocks {
         let item;
         let label = args.LABEL;
 
-        switch (this.runtime.lmlModel.status.modelEditor) {
+        switch (this.runtime.lmlModelMetadata.status.modelEditor) {
             case 'text':
                 if (typeof args.ITEM != 'string' || args.ITEM == '%__video__%') {
                     return Promise.resolve('BAD STRING');
@@ -713,12 +713,12 @@ class Scratch3LearningMLBlocks {
                 break;
         }
 
-        if (!('labels' in this.runtime.lmlModel.model)) {
-            this.runtime.lmlModel.model.labels = [];
+        if (!('labels' in this.runtime.lmlModelMetadata.model)) {
+            this.runtime.lmlModelMetadata.model.labels = [];
         }
 
         if (!this.dataset.has(label)) {
-            this.runtime.lmlModel.model.labels.push(label);
+            this.runtime.lmlModelMetadata.model.labels.push(label);
             this.dataset.set(label, new Set());
             this.bcScratch.postMessage({
                 operation: 'addLabel',
@@ -750,9 +750,9 @@ class Scratch3LearningMLBlocks {
     removeLabel(args) {
         this.dataset.delete(args.LABEL);
         this.featureset.delete(args.LABEL);
-        const index = this.runtime.lmlModel.model.labels.indexOf(args.LABEL);
+        const index = this.runtime.lmlModelMetadata.model.labels.indexOf(args.LABEL);
         if (index > -1) {
-            this.runtime.lmlModel.model.labels.splice(index, 1);
+            this.runtime.lmlModelMetadata.model.labels.splice(index, 1);
         }
 
         this.bcScratch.postMessage({
@@ -775,14 +775,14 @@ class Scratch3LearningMLBlocks {
         // primero miramos que todas los items separados por coma sean números
         if (items.some(item => isNaN(item))) return false;
 
-        // después comprobamos si this.runtime.lmlModel.status.dimension es nulo, lo cual significa que es
+        // después comprobamos si this.runtime.lmlModelMetadata.status.dimension es nulo, lo cual significa que es
         // la primera entrada y será la que define la dimensión de los vectores
-        if (this.runtime.lmlModel.status.dimension == undefined) {
-            this.runtime.lmlModel.status.dimension = items.length;
+        if (this.runtime.lmlModelMetadata.status.dimension == undefined) {
+            this.runtime.lmlModelMetadata.status.dimension = items.length;
         }
 
-        // por último comprobamos que la dimensión del array items coincida con this.runtime.lmlModel.status.dimension
-        if (this.runtime.lmlModel.status.dimension != items.length) return false;
+        // por último comprobamos que la dimensión del array items coincida con this.runtime.lmlModelMetadata.status.dimension
+        if (this.runtime.lmlModelMetadata.status.dimension != items.length) return false;
 
         // si hemos llegado hasta aquí, todo está bien
         return true;
@@ -801,13 +801,13 @@ class Scratch3LearningMLBlocks {
         console.log(args);
         switch (args.SEQUENTIAL_HYPERPARAM) {
             case 'epochs':
-                this.runtime.lmlModel.model.hyperparameters.epochs = parseInt(args.VALUE);
+                this.runtime.lmlModelMetadata.model.hyperparameters.epochs = parseInt(args.VALUE);
                 break;
             case 'batchSize':
-                this.runtime.lmlModel.model.hyperparameters.batchSize = parseInt(args.VALUE);
+                this.runtime.lmlModelMetadata.model.hyperparameters.batchSize = parseInt(args.VALUE);
                 break;
             case 'learningRate':
-                this.runtime.lmlModel.model.hyperparameters.learningRate = parseFloat(args.VALUE);
+                this.runtime.lmlModelMetadata.model.hyperparameters.learningRate = parseFloat(args.VALUE);
                 break;
 
         }
@@ -816,11 +816,11 @@ class Scratch3LearningMLBlocks {
 
     setKNNHyperParam(args) {
         console.log(args);
-        this.runtime.lmlModel.model.hyperparameters.K = parseInt(args.VALUE);
+        this.runtime.lmlModelMetadata.model.hyperparameters.K = parseInt(args.VALUE);
     }
 
     setDimension(args) {
-        this.runtime.lmlModel.status.dimension = args.DIMENSION;
+        this.runtime.lmlModelMetadata.status.dimension = args.DIMENSION;
     }
 
     learnAndWait(args) {
@@ -856,8 +856,8 @@ class Scratch3LearningMLBlocks {
         console.log(this.dataset);
         console.log(this.featureset);
         console.log(this.model);
-        console.log("this.runtime.lmlModel");
-        console.log(this.runtime.lmlModel);
+        console.log("this.runtime.lmlModelMetadata");
+        console.log(this.runtime.lmlModelMetadata);
         console.log("END DEBUG");
 
     }
