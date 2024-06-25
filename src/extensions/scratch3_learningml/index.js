@@ -155,7 +155,7 @@ class Scratch3LearningMLBlocks {
         let that = this;
         LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
-            that.model = result.model;
+            that.runtime.lmlModel = result.model;
             that.setModelDataType(that.runtime.lmlModelMetadata.status.modelEditor);
             if (result.loadedFrom == 'disk') {
                 this.showModelInfo();
@@ -230,7 +230,7 @@ class Scratch3LearningMLBlocks {
 
     setModelAlgorithm(modelAlgorithm) {
         this.runtime.lmlModelMetadata.model.modelAlgorithm = modelAlgorithm;
-        this.model = LMLModelFactory.createModel(modelAlgorithm);
+        this.runtime.lmlModel = LMLModelFactory.createModel(modelAlgorithm);
     }
 
     setEncoder(modelDataType) {
@@ -249,11 +249,11 @@ class Scratch3LearningMLBlocks {
     }
 
     setModelHyperParameters() {
-        this.model.setHyperParameters(this.runtime.lmlModelMetadata.model.hyperparameters);
+        this.runtime.lmlModel.setHyperParameters(this.runtime.lmlModelMetadata.model.hyperparameters);
     }
 
     saveModelToLocalstorage() {
-        this.model.saveToLocalstorage().then(r => {
+        this.runtime.lmlModel.saveToLocalstorage().then(r => {
             this.bcScratch.postMessage('updateModel');
         });
     }
@@ -530,12 +530,12 @@ class Scratch3LearningMLBlocks {
             return 'NO ENCODER YET';
         }
 
-        if (!this.model.model) {
+        if (!this.runtime.lmlModel.model) {
             return 'NO MODEL YET';
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features, this.runtime.lmlModelMetadata.model.labels);
+            return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.labels);
         }).then(results => {
             console.log(results);
             return results[0][0]
@@ -547,12 +547,12 @@ class Scratch3LearningMLBlocks {
             return 'NO ENCODER YET';
         }
 
-        if (!this.model.model) {
+        if (!this.runtime.lmlModel.model) {
             return 'NO MODEL YET';
         }
 
         return this.encoder([item]).then(features => {
-            return this.model.classify(features, this.runtime.lmlModelMetadata.model.labels);
+            return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.labels);
         }).then(results => {
             console.log(results);
             let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
@@ -840,7 +840,7 @@ class Scratch3LearningMLBlocks {
 
         return Promise.all(promises).then(() => {
             console.log(this.featureset);
-            return this.model.train(this.featureset).then(result => {
+            return this.runtime.lmlModel.train(this.featureset).then(result => {
                 console.log(result);
                 if (this.mode != 'autonomous') {
                     this.saveModelToLocalstorage(this.mode);
@@ -855,7 +855,7 @@ class Scratch3LearningMLBlocks {
         console.log("DEBUG");
         console.log(this.dataset);
         console.log(this.featureset);
-        console.log(this.model);
+        console.log(this.runtime.lmlModel);
         console.log("this.runtime.lmlModelMetadata");
         console.log(this.runtime.lmlModelMetadata);
         console.log("END DEBUG");
