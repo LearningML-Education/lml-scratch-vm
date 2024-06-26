@@ -90,6 +90,8 @@ class Scratch3LearningMLBlocks {
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
+            // this.runtime.modelZipContent es definido solo cuando se ha realizado
+            // la carga de un modelo desde el menú `Archivo -> Load ML Model from your computer`
             this.runtime.modelZipContent = null;        
             this.loadModel();
             console.log("PROJECT LOADED");
