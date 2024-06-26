@@ -670,7 +670,7 @@ class Scratch3LearningMLBlocks {
                 break;
         }
 
-        if (!('labels' in this.runtime.lmlModelMetadata.model)) {
+        if (!('labels' in this.runtime.lmlModelMetadata.model.metadata)) {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
         }
 
