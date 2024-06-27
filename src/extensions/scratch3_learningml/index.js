@@ -160,7 +160,7 @@ class Scratch3LearningMLBlocks {
         return LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             that.runtime.lmlModel = result.lmlModel;
-            that.setModelDataType(that.runtime.lmlModelMetadata.data.type);
+            this.setEncoder(that.runtime.lmlModelMetadata.data.type);
             if (result.loadedFrom == 'disk') {
                 this.showModelInfo();
             }
@@ -171,7 +171,12 @@ class Scratch3LearningMLBlocks {
     }
 
     resetDataset() {
-        this.dataset = new Map();
+        this.dataset = new Map();                
+        try{
+            this.runtime.lmlModelMetadata.model.metadata.labels = [];
+        }catch{
+            console.log("this.runtime.lmlModelMetadata.model.metadata.label aún no definido");
+        }
     }
 
     resetFeatures() {
