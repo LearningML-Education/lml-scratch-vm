@@ -581,9 +581,9 @@ const serialize = function (runtime, targetId) {
     // Assemble payload and return
     obj.meta = meta;
 
-    if ('lmlModel' in runtime) {
+    if (localStorage.getItem('lmlModel') != null) {
         console.log('SERIALIZE MODEL');
-        obj.lmlModel = runtime.lmlModel;
+        obj.lmlModel = JSON.parse(localStorage.getItem('lmlModel'));
     }
 
     return obj;
@@ -1251,7 +1251,13 @@ const replaceUnsafeCharsInVariableIds = function (targets) {
 const deserialize = function (json, runtime, zip, isSingleSprite) {
     console.log("DESERIALIZE");
 
-    runtime.lmlModel = json.lmlModel;
+    console.log(json.lmlModel);
+
+    if ('lmlModel' in json) {
+        localStorage.setItem('lmlModel', JSON.stringify(json.lmlModel));
+    } else {
+        localStorage.removeItem('lmlModel');
+    }    
 
     const extensions = {
         extensionIDs: new Set(),

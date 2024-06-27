@@ -14,6 +14,7 @@ const {
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
+const { serialize } = require("../../serialization/sb3");
 
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
@@ -87,12 +88,13 @@ class Scratch3LearningMLBlocks {
         this.runtime = runtime;
         this.setMode();
         this.setURLModels();
+        localStorage.removeItem('lmlModel');
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
             // this.runtime.modelZipContent es definido solo cuando se ha realizado
             // la carga de un modelo desde el menú `Archivo -> Load ML Model from your computer`
-            this.runtime.modelZipContent = null;        
+            this.runtime.modelZipContent = null;
             this.loadModel();
             console.log("PROJECT LOADED");
         });
@@ -155,13 +157,16 @@ class Scratch3LearningMLBlocks {
     loadModel() {
         console.log("LOAD MODEL");
         let that = this;
-        LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
+        return LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             that.runtime.lmlModel = result.lmlModel;
             that.setModelDataType(that.runtime.lmlModelMetadata.data.type);
             if (result.loadedFrom == 'disk') {
                 this.showModelInfo();
             }
+            return result;
+        }).then(r => {
+            return this.saveModelToLocalstorage();
         });
     }
 
@@ -210,8 +215,10 @@ class Scratch3LearningMLBlocks {
     }
 
     saveModelToLocalstorage() {
-        this.runtime.lmlModel.saveToLocalstorage().then(r => {
+        let datatype = this.runtime.lmlModelMetadata.data;
+        return this.runtime.lmlModel.saveToLocalstorage(datatype).then(r => {
             this.bcScratch.postMessage('updateModel');
+            return r;
         });
     }
 
@@ -799,11 +806,9 @@ class Scratch3LearningMLBlocks {
             console.log(this.featureset);
             return this.runtime.lmlModel.train(this.featureset).then(result => {
                 console.log(result);
-                if (this.mode != 'autonomous') {
-                    this.saveModelToLocalstorage(this.mode);
-                }
-
-                return 'LEARNING COMPLETED';
+                return result;
+            }).then(result => {
+                return this.saveModelToLocalstorage();
             });
         });
     }
