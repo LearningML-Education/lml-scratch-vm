@@ -686,6 +686,10 @@ class Scratch3LearningMLBlocks {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
         }
 
+        if(!this.dataset){
+            this.dataset = new Map();
+        }
+        
         if (!this.dataset.has(label)) {
             this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
             this.dataset.set(label, new Set());
