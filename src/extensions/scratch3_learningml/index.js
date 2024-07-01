@@ -157,7 +157,7 @@ class Scratch3LearningMLBlocks {
     loadModel() {
         console.log("LOAD MODEL");
         let that = this;
-        return LMLModelFactory.load(this.mode, this.runtime.modelZipContent).then(result => {
+        return LMLModelFactory.load(this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             that.runtime.lmlModel = result.lmlModel;
             this.setEncoder(that.runtime.lmlModelMetadata.data.type);
