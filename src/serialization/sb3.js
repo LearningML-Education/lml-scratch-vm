@@ -1255,9 +1255,7 @@ const deserialize = function (json, runtime, zip, isSingleSprite) {
 
     if ('lmlModel' in json) {
         localStorage.setItem('lmlModel', JSON.stringify(json.lmlModel));
-    } else {
-        localStorage.removeItem('lmlModel');
-    }    
+    }
 
     const extensions = {
         extensionIDs: new Set(),

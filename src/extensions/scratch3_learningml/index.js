@@ -86,9 +86,12 @@ class Scratch3LearningMLBlocks {
     constructor(runtime) {
 
         this.runtime = runtime;
-        this.setMode();
+        //this.setMode();
         this.setURLModels();
-        localStorage.removeItem('lmlModel');
+        // if(this.mode == 'autonomous'){
+        //     localStorage.removeItem('lmlModel');
+        // }
+        
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
@@ -316,7 +319,7 @@ class Scratch3LearningMLBlocks {
         ];
 
 
-        if (this.mode == 'autonomous') {
+        if (true /*this.mode == 'autonomous'*/) {
             blocks = blocks.concat(
                 [
                     {
