@@ -102,7 +102,6 @@ class Scratch3LearningMLBlocks {
             console.log("PROJECT LOADED");
         });
 
-        this.bcScratch = new BroadcastChannel('lml-scratch');
         this.bcEditor = new BroadcastChannel('lml-editor');
         this.bcEditor.addEventListener('message', message => {
             if (message.data == 'updateModel') {
@@ -225,7 +224,6 @@ class Scratch3LearningMLBlocks {
     saveModelToLocalstorage() {
         let datatype = this.runtime.lmlModelMetadata.data;
         return this.runtime.lmlModel.saveToLocalstorage(datatype).then(r => {
-            this.bcScratch.postMessage('updateModel');
             return r;
         });
     }
@@ -696,23 +694,6 @@ class Scratch3LearningMLBlocks {
         if (!this.dataset.has(label)) {
             this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
             this.dataset.set(label, new Set());
-            this.bcScratch.postMessage({
-                operation: 'addLabel',
-                label: label
-            })
-            setTimeout(() => {
-                this.bcScratch.postMessage({
-                    operation: 'addItemToLabel',
-                    label: label,
-                    item: item
-                })
-            }, 0);
-        } else {
-            this.bcScratch.postMessage({
-                operation: 'addItemToLabel',
-                label: label,
-                item: item
-            })
         }
 
         this.dataset.set(label, this.dataset.get(label).add(item));
@@ -730,11 +711,6 @@ class Scratch3LearningMLBlocks {
         if (index > -1) {
             this.runtime.lmlModelMetadata.model.metadata.labels.splice(index, 1);
         }
-
-        this.bcScratch.postMessage({
-            operation: 'removeLabel',
-            label: args.LABEL
-        })
 
         console.log(this.dataset);
         console.log(this.featureset);
