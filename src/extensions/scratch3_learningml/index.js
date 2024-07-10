@@ -6,7 +6,6 @@ const Cast = require('../../util/cast');
 const base64js = require('base64-js');
 const formatMessage = require('format-message');
 const {
-    deserializeToMap,
     numericalEncoder,
     useEncoder,
     getMobilenetEncoder,
