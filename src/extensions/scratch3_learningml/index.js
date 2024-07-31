@@ -7,7 +7,8 @@ const base64js = require('base64-js');
 const formatMessage = require('format-message');
 const {
     numericalEncoder,
-    useEncoder,
+    bowEncoder,
+    buildVocabulary,
     getMobilenetEncoder,
     LMLModelFactory,
 } = require('lml-algorithms');
@@ -90,7 +91,7 @@ class Scratch3LearningMLBlocks {
         // if(this.mode == 'autonomous'){
         //     localStorage.removeItem('lmlModel');
         // }
-        
+
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
@@ -172,10 +173,10 @@ class Scratch3LearningMLBlocks {
     }
 
     resetDataset() {
-        this.dataset = new Map();                
-        try{
+        this.dataset = new Map();
+        try {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
-        }catch{
+        } catch {
             console.log("this.runtime.lmlModelMetadata.model.metadata.label aún no definido");
         }
     }
@@ -205,7 +206,7 @@ class Scratch3LearningMLBlocks {
         this.runtime.lmlModelMetadata.data.type = modelDataType;
         switch (modelDataType) {
             case 'text':
-                this.encoder = useEncoder;
+                this.encoder = bowEncoder;
                 break;
             case 'image':
                 this.encoder = getMobilenetEncoder(this.urlModels);
@@ -503,6 +504,10 @@ class Scratch3LearningMLBlocks {
             return 'NO MODEL YET';
         }
 
+        if (this.runtime.lmlModelMetadata.data.type == 'text') {
+            let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
+            buildVocabulary(texts);
+        }
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
         }).then(results => {
@@ -686,10 +691,10 @@ class Scratch3LearningMLBlocks {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
         }
 
-        if(!this.dataset){
+        if (!this.dataset) {
             this.dataset = new Map();
         }
-        
+
         if (!this.dataset.has(label)) {
             this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
             this.dataset.set(label, new Set());
@@ -783,6 +788,10 @@ class Scratch3LearningMLBlocks {
 
         let promises = [];
 
+        if (this.runtime.lmlModelMetadata.data.type == 'text') {
+            let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
+            buildVocabulary(texts);
+        }
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
                 this.featureset.set(key, features);
