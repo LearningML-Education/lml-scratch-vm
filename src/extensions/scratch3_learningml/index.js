@@ -168,7 +168,9 @@ class Scratch3LearningMLBlocks {
             }
             return result;
         }).then(r => {
-            return this.saveModelToLocalstorage();
+            if (r.loadedFrom == 'disk'){
+                return this.saveModelToLocalstorage();
+            }            
         });
     }
 
@@ -780,9 +782,9 @@ class Scratch3LearningMLBlocks {
     }
 
     learnAndWait(args) {
-        if (this.dataset.size < 2) {
-            return Promise.resolve('TWO OR MORE CLASSES ARE NEEDED FOR LEARNING');
-        }
+        // if (this.dataset.size < 2) {
+        //     return Promise.resolve('TWO OR MORE CLASSES ARE NEEDED FOR LEARNING');
+        // }
         this.setModelHyperParameters();
         this.resetFeatures();
 
