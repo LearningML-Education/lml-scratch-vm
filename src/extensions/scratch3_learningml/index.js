@@ -86,7 +86,7 @@ class Scratch3LearningMLBlocks {
     constructor(runtime) {
 
         this.runtime = runtime;
-        //this.setMode();
+        this.setMode();
         this.setURLModels();
         // if(this.mode == 'autonomous'){
         //     localStorage.removeItem('lmlModel');
@@ -144,9 +144,8 @@ class Scratch3LearningMLBlocks {
 
     setMode() {
         let params = new URLSearchParams(document.location.search);
-        this.mode = (params.get("mode") == null) ? 'lml' : 'autonomous';
-        this.runtime.mode = this.mode;
-        console.log(`mode ${this.mode}`);
+        this.autonomous = params.has("autonomous");
+        console.log(`autonomous ${this.autonomous}`);
     }
 
     setURLModels() {
@@ -317,7 +316,7 @@ class Scratch3LearningMLBlocks {
         ];
 
 
-        if (true /*this.mode == 'autonomous'*/) {
+        if (this.autonomous) {
             blocks = blocks.concat(
                 [
                     {
