@@ -9,6 +9,7 @@ const {
     numericalEncoder,
     bowEncoder,
     buildVocabulary,
+    setVocabulary,
     getMobilenetEncoder,
     LMLModelFactory,
 } = require('lml-algorithms');
@@ -222,7 +223,8 @@ class Scratch3LearningMLBlocks {
 
     saveModelToLocalstorage() {
         let datatype = this.runtime.lmlModelMetadata.data;
-        return this.runtime.lmlModel.saveToLocalstorage(datatype).then(r => {
+        let encoder = this.runtime.lmlModelMetadata.encoder;
+        return this.runtime.lmlModel.saveToLocalstorage(datatype, encoder).then(r => {
             return r;
         });
     }
@@ -504,8 +506,7 @@ class Scratch3LearningMLBlocks {
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
-            buildVocabulary(texts);
+            setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
         }
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
@@ -789,7 +790,8 @@ class Scratch3LearningMLBlocks {
 
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
-            buildVocabulary(texts);
+            let voc = buildVocabulary(texts);
+            this.runtime.lmlModelMetadata.encoder.vocabulary = voc;
         }
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
