@@ -465,10 +465,10 @@ class Scratch3LearningMLBlocks {
             id: Scratch3LearningMLBlocks.EXTENSION_ID,
             name: Scratch3LearningMLBlocks.EXTENSION_NAME,
             blockIconURI: blockIconURI,
-            showStatusButton: false,
+            showStatusButton: false,            
             color1: "#61CE70",
             color2: "#619E70",
-            color3: "#61CE70",
+            color3: "#3d3a37",
             blocks: this.getBlocks(),
             menus: {
 
