@@ -12,6 +12,9 @@ const {
     setVocabulary,
     getMobilenetEncoder,
     LMLModelFactory,
+    transformObjectToMapWithTensors,
+    combineMapsOfTensors,
+    extendArraysInObject
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
@@ -786,11 +789,27 @@ class Scratch3LearningMLBlocks {
 
         let promises = [];
 
+        if(this.dataset == undefined || this.dataset == null){
+            this.dataset = new Map();
+        }
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
-            let voc = buildVocabulary(texts);
-            this.runtime.lmlModelMetadata.encoder.vocabulary = voc;
-        }
+            let voc1 = buildVocabulary(texts);
+            let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary; 
+            
+            let len0 = voc0.length;
+
+            this.runtime.lmlModelMetadata.encoder.vocabulary =
+                voc0.concat(voc1.filter(item => !voc0.includes(item)));
+
+            let len1 = this.runtime.lmlModelMetadata.encoder.vocabulary.length;
+            
+            setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
+            
+            this.runtime.lmlModelMetadata.model.features = 
+                extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0 );
+        }      
+
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
                 this.featureset.set(key, features);
@@ -798,7 +817,13 @@ class Scratch3LearningMLBlocks {
         });
 
         return Promise.all(promises).then(() => {
+            let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
+            console.log(originalFeatures);
             console.log(this.featureset);
+            this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
+
+            console.log(this.featureset);
+
             return this.runtime.lmlModel.train(this.featureset).then(result => {
                 console.log(result);
                 return result;
