@@ -167,10 +167,6 @@ class Scratch3LearningMLBlocks {
                 this.showModelInfo();
             }
             return result;
-        }).then(r => {
-            if (r.loadedFrom == 'disk'){
-                return this.saveModelToLocalstorage();
-            }            
         });
     }
 
