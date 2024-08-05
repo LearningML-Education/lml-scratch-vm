@@ -787,19 +787,65 @@ class Scratch3LearningMLBlocks {
     setDimension(args) {
         this.runtime.lmlModelMetadata.data.dimension = args.DIMENSION;
     }
-   
+
 
     learnAndWait(args) {
+        
+        /**
+         * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
+         * el modelo que se generó en LML-Editor quedando, por tanto, desincronizado.
+         * Así que el objeto `lmlModel` del localStorage ya no es necesario, pues solo se usó
+         * para generar el modelo cuando se venía de LML-Editor o se cargó el modelo desde disco.
+         * Para evitar confusiones, en este momento se borra el `lmlModel` del localStorage.
+         * 
+         * Si se vuelve a generar un modelo con LML-Editor o cargando desde disco, `lmlModel`
+         * volverá a crearse en el localStorage y un nuevo modelo se cargará.
+         */
+        localStorage.removeItem('lmlModel');
         this.setModelHyperParameters();
         this.resetFeatures();
 
         let promises = [];
 
+        /**
+         * Si el modelo es de tipo texto, al ser el encoder dependiente
+         * del vocabulario y este, a su vez, dependiente de los textos de
+         * ejemplo, hay que construir o reconstruir el vocabulario
+         */
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
             let vocabulary = buildVocabulary(texts);
-            this.runtime.lmlModelMetadata.encoder = { vocabulary };
+
+            /**
+             * si ya se ha cargado un modelo desde el localstorage o desde disco
+             * hay que ampliar el vocabulario y extender la dimensión de las features
+             * a la longitud del nuevo vocabulario
+             */
+            if ('encoder' in this.runtime.lmlModelMetadata) {
+                let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary
+                let len0 = voc0.length;
+                this.runtime.lmlModelMetadata.encoder.vocabulary =
+                    voc0.concat(vocabulary.filter(item => !voc0.includes(item)));
+                let len1 = this.runtime.lmlModelMetadata.encoder.vocabulary.length;
+                setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
+
+                this.runtime.lmlModelMetadata.model.features =
+                    extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0);
+            }
+            /**
+             * si el modelo se está creando desde cero (no viene del localstorage
+             * o del disco), hay que definir this.runtime.lmlModelMetadata.encoder.vocabulary
+             */
+            else {
+                this.runtime.lmlModelMetadata.encoder = { vocabulary };
+            }
+
         }
+
+        /**
+         * Aquí se crea el featureset a partir de los datos que se hayan añadido a 
+         * través del bloque add item to label
+         */
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
                 this.featureset.set(key, features);
@@ -807,12 +853,27 @@ class Scratch3LearningMLBlocks {
         });
 
         return Promise.all(promises).then(() => {
+            /**
+             * si ya se ha cargado un modelo desde el localstorage o desde disco, hay que 
+             * ampliar las features originales con las que se hayan añadido con el bloque
+             * add item to label
+             */
+            if('features' in this.runtime.lmlModelMetadata.model){
+                let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
+                this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
+            }
             console.log(this.featureset);
             return this.runtime.lmlModel.train(this.featureset).then(result => {
                 console.log(result);
+                /**
+                 * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
+                 * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
+                 * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
+                 * runtime con las que el proceso de entrenamiento ha definido.
+                 */
+                this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
+                
                 return result;
-            }).then(result => {
-                return this.saveModelToLocalstorage();
             });
         });
     }
