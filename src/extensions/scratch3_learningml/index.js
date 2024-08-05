@@ -465,7 +465,7 @@ class Scratch3LearningMLBlocks {
             id: Scratch3LearningMLBlocks.EXTENSION_ID,
             name: Scratch3LearningMLBlocks.EXTENSION_NAME,
             blockIconURI: blockIconURI,
-            showStatusButton: false,            
+            showStatusButton: false,
             color1: "#61CE70",
             color2: "#619E70",
             color3: "#3d3a37",
@@ -703,7 +703,7 @@ class Scratch3LearningMLBlocks {
              * this.runtime.lmlModelMetadata.model.metadata.labels. En ese caso no hay 
              * que añadir la etiqueta a this.runtime.lmlModelMetadata.model.metadata.labels
              */
-            if(!(this.runtime.lmlModelMetadata.model.metadata.labels.includes(label))){
+            if (!(this.runtime.lmlModelMetadata.model.metadata.labels.includes(label))) {
                 this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
             }
             this.dataset.set(label, new Set());
@@ -789,9 +789,6 @@ class Scratch3LearningMLBlocks {
     }
 
     learnAndWait(args) {
-        // if (this.dataset.size < 2) {
-        //     return Promise.resolve('TWO OR MORE CLASSES ARE NEEDED FOR LEARNING');
-        // }
         this.setModelHyperParameters();
         this.resetFeatures();
 
@@ -799,11 +796,13 @@ class Scratch3LearningMLBlocks {
 
         let that = this;
 
-        if(this.dataset == undefined || this.dataset == null){
+        if (this.dataset == undefined || this.dataset == null) {
             this.dataset = new Map();
         }
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
+            this.runtime.lmlModelMetadata.encoder = { vocabulary: buildVocabulary(texts) };
+            /*
             let voc1 = buildVocabulary(texts);
             let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary; 
             
@@ -817,8 +816,8 @@ class Scratch3LearningMLBlocks {
             setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
             
             this.runtime.lmlModelMetadata.model.features = 
-                extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0 );
-        }      
+                extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0 ); */
+        }
 
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
@@ -827,10 +826,10 @@ class Scratch3LearningMLBlocks {
         });
 
         return Promise.all(promises).then(() => {
-            let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
-            console.log(originalFeatures);
-            console.log(that.featureset);
-            that.featureset = combineMapsOfTensors(that.featureset, originalFeatures);
+            //let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
+            //console.log(originalFeatures);
+            //console.log(that.featureset);
+            //that.featureset = combineMapsOfTensors(that.featureset, originalFeatures);
 
             console.log(that.featureset);
 
