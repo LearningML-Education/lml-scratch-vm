@@ -92,11 +92,7 @@ class Scratch3LearningMLBlocks {
         this.runtime = runtime;
         this.setMode();
         this.setURLModels();
-        // if(this.mode == 'autonomous'){
-        //     localStorage.removeItem('lmlModel');
-        // }
-
-
+      
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
             // this.runtime.modelZipContent es definido solo cuando se ha realizado
@@ -109,6 +105,8 @@ class Scratch3LearningMLBlocks {
         this.bcEditor = new BroadcastChannel('lml-editor');
         this.bcEditor.addEventListener('message', message => {
             if (message.data == 'updateModel') {
+                this.resetDataset();
+                this.resetFeatures();
                 this.loadModel();
             }
 
