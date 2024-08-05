@@ -697,7 +697,15 @@ class Scratch3LearningMLBlocks {
         }
 
         if (!this.dataset.has(label)) {
-            this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
+            /**
+             * Podría ocurrir que se esté construyendo un nuevo dataset existiendo ya
+             * un modelo en el localStorage y, por tanto, existiendo la etiqueta en
+             * this.runtime.lmlModelMetadata.model.metadata.labels. En ese caso no hay 
+             * que añadir la etiqueta a this.runtime.lmlModelMetadata.model.metadata.labels
+             */
+            if(!(this.runtime.lmlModelMetadata.model.metadata.labels.includes(label))){
+                this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
+            }
             this.dataset.set(label, new Set());
         }
 
@@ -789,6 +797,8 @@ class Scratch3LearningMLBlocks {
 
         let promises = [];
 
+        let that = this;
+
         if(this.dataset == undefined || this.dataset == null){
             this.dataset = new Map();
         }
@@ -812,23 +822,28 @@ class Scratch3LearningMLBlocks {
 
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
-                this.featureset.set(key, features);
+                that.featureset.set(key, features);
             }));
         });
 
         return Promise.all(promises).then(() => {
             let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
             console.log(originalFeatures);
-            console.log(this.featureset);
-            this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
+            console.log(that.featureset);
+            that.featureset = combineMapsOfTensors(that.featureset, originalFeatures);
 
-            console.log(this.featureset);
+            console.log(that.featureset);
 
-            return this.runtime.lmlModel.train(this.featureset).then(result => {
+            return this.runtime.lmlModel.train(that.featureset).then(result => {
                 console.log(result);
+                /**
+                 * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
+                 * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
+                 * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
+                 * runtime con las que el proceso de entrenamiento ha definido.
+                 */
+                this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
                 return result;
-            }).then(result => {
-                return this.saveModelToLocalstorage();
             });
         });
     }
