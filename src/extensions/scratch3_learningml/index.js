@@ -787,6 +787,7 @@ class Scratch3LearningMLBlocks {
     setDimension(args) {
         this.runtime.lmlModelMetadata.data.dimension = args.DIMENSION;
     }
+   
 
     learnAndWait(args) {
         this.setModelHyperParameters();
@@ -794,61 +795,29 @@ class Scratch3LearningMLBlocks {
 
         let promises = [];
 
-        let that = this;
-
-        if (this.dataset == undefined || this.dataset == null) {
-            this.dataset = new Map();
-        }
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
-            this.runtime.lmlModelMetadata.encoder = { vocabulary: buildVocabulary(texts) };
-            /*
-            let voc1 = buildVocabulary(texts);
-            let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary; 
-            
-            let len0 = voc0.length;
-
-            this.runtime.lmlModelMetadata.encoder.vocabulary =
-                voc0.concat(voc1.filter(item => !voc0.includes(item)));
-
-            let len1 = this.runtime.lmlModelMetadata.encoder.vocabulary.length;
-            
-            setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
-            
-            this.runtime.lmlModelMetadata.model.features = 
-                extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0 ); */
+            let vocabulary = buildVocabulary(texts);
+            this.runtime.lmlModelMetadata.encoder = { vocabulary };
         }
-
         this.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
-                that.featureset.set(key, features);
+                this.featureset.set(key, features);
             }));
         });
 
         return Promise.all(promises).then(() => {
-            //let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
-            //console.log(originalFeatures);
-            //console.log(that.featureset);
-            //that.featureset = combineMapsOfTensors(that.featureset, originalFeatures);
-
-            console.log(that.featureset);
-
-            return this.runtime.lmlModel.train(that.featureset).then(result => {
+            console.log(this.featureset);
+            return this.runtime.lmlModel.train(this.featureset).then(result => {
                 console.log(result);
-                /**
-                 * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
-                 * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
-                 * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
-                 * runtime con las que el proceso de entrenamiento ha definido.
-                 */
-                this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
                 return result;
+            }).then(result => {
+                return this.saveModelToLocalstorage();
             });
         });
     }
 
     debug() {
-        console.log("DEBUG");
         console.log(this.dataset);
         console.log(this.featureset);
         console.log(this.runtime.lmlModel);
