@@ -508,7 +508,7 @@ class Scratch3LearningMLBlocks {
             setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
         }
         return this.encoder([item]).then(features => {
-            return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
+            return this.runtime.lmlModel.classify(features);
         }).then(results => {
             console.log(results);
             return results[0][0]
