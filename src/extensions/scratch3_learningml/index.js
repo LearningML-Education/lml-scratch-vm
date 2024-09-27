@@ -14,7 +14,9 @@ const {
     LMLModelFactory,
     transformObjectToMapWithTensors,
     combineMapsOfTensors,
-    extendArraysInObject
+    extendArraysInObject,
+    collectExample,
+    audioEncoder
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
@@ -213,6 +215,8 @@ class Scratch3LearningMLBlocks {
             case 'numerical':
                 this.encoder = numericalEncoder;
                 break;
+            case 'audio':
+                this.encoder = audioEncoder;
         }
     }
 
@@ -313,7 +317,16 @@ class Scratch3LearningMLBlocks {
                         defaultValue: VideoState.ON
                     }
                 }
-            }
+            },
+            {
+                opcode: 'recordAudio',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.recordaudio',
+                    default: 'Record audio',
+                    description: 'Record audio'
+                }),
+            },
         ];
 
 
@@ -495,6 +508,7 @@ class Scratch3LearningMLBlocks {
         };
     }
     classify(item) {
+        console.log(item);
         console.log("CLASSIFY");
         if (!this.encoder) {
             return 'NO ENCODER YET';
@@ -648,6 +662,13 @@ class Scratch3LearningMLBlocks {
         let b64Img = draw.toDataURL('image/jpeg', 0.5);
 
         return b64Img;
+    }
+
+    recordAudio(args){
+        console.log(args);
+        return collectExample("__").then(result => {
+            return result.data;
+        })
     }
 
     addItemToLabel(args, utils) {
