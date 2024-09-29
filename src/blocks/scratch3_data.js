@@ -42,6 +42,7 @@ class Scratch3DataBlocks {
     }
 
     setVariableTo (args, util) {
+        console.log("KKKKKKKKK00");
         const variable = util.target.lookupOrCreateVariable(
             args.VARIABLE.id, args.VARIABLE.name);
         variable.value = args.VALUE;
