@@ -1,0 +1,22 @@
+stages:          # List of stages for jobs, and their order of execution
+  - build
+  - test
+  - deploy
+
+
+build-job:       # This job runs in the build stage, which runs first.
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker info
+  script:    
+    - |
+      curl -X POST \
+      --fail \
+      -F token=glptt-1462d7405f67eadee5febbbe2fa943a86543280b \
+      -F ref=$CI_COMMIT_REF_NAME \
+      https://gitlab.com/api/v4/projects/51461036/trigger/pipeline
+  only:
+    - main
