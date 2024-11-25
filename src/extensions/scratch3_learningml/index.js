@@ -94,7 +94,7 @@ class Scratch3LearningMLBlocks {
         this.runtime = runtime;
         this.setMode();
         this.setURLModels();
-      
+
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
             // this.runtime.modelZipContent es definido solo cuando se ha realizado
@@ -664,10 +664,13 @@ class Scratch3LearningMLBlocks {
         return b64Img;
     }
 
-    recordAudio(args){
+    recordAudio(args) {
         console.log(args);
         return collectExample("__").then(result => {
-            return result.data;
+            return {
+                'rawAudio': result.rawAudio,
+                'spectrogram': result.spectrogram
+            }            
         })
     }
 
@@ -809,7 +812,7 @@ class Scratch3LearningMLBlocks {
 
 
     learnAndWait(args) {
-        
+
         /**
          * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
          * el modelo que se generó en LML-Editor quedando, por tanto, desincronizado.
@@ -877,7 +880,7 @@ class Scratch3LearningMLBlocks {
              * ampliar las features originales con las que se hayan añadido con el bloque
              * add item to label
              */
-            if('features' in this.runtime.lmlModelMetadata.model){
+            if ('features' in this.runtime.lmlModelMetadata.model) {
                 let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
                 this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
             }
@@ -891,7 +894,7 @@ class Scratch3LearningMLBlocks {
                  * runtime con las que el proceso de entrenamiento ha definido.
                  */
                 this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
-                
+
                 return result;
             });
         });
