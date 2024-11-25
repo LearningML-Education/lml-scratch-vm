@@ -670,7 +670,7 @@ class Scratch3LearningMLBlocks {
             return {
                 'rawAudio': result.rawAudio,
                 'spectrogram': result.spectrogram
-            }            
+            }
         })
     }
 
@@ -708,6 +708,12 @@ class Scratch3LearningMLBlocks {
                 }
                 item = args.ITEM;
                 break;
+            case 'audio':
+                item = {
+                    'rawAudio': args.ITEM.rawAudio,
+                    'spectrogram': args.ITEM.spectrogram
+                };
+
         }
 
         if (!('labels' in this.runtime.lmlModelMetadata.model.metadata)) {
@@ -961,7 +967,11 @@ class Scratch3LearningMLBlocks {
             {
                 text: 'Numerical',
                 value: 'numerical'
-            }
+            },
+            {
+                text: 'Audio',
+                value: 'audio'
+            },
         ];
     }
 
