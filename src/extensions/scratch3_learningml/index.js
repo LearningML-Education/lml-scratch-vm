@@ -89,8 +89,7 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;        
-        this.setURLModels();
+        this.runtime = runtime;
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
@@ -141,14 +140,7 @@ class Scratch3LearningMLBlocks {
                 </p>                 
           `,
         });
-    }
-
-    setURLModels() {
-        let params = new URLSearchParams(document.location.search);
-        this.urlModels = params.get("url_mobilenet_models");
-        this.urlModels = (this.urlModels == null) ? 'http://localhost:5173' : this.urlModels;
-        console.log(`url_mobilenet_models ${this.urlModels}`);
-    }
+    }    
 
     loadModel() {
         console.log("LOAD MODEL");
@@ -201,7 +193,7 @@ class Scratch3LearningMLBlocks {
                 this.encoder = bowEncoder;
                 break;
             case 'image':
-                this.encoder = getMobilenetEncoder(this.urlModels);
+                this.encoder = getMobilenetEncoder();
                 break;
             case 'numerical':
                 this.encoder = numericalEncoder;
