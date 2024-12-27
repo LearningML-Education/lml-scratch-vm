@@ -521,6 +521,11 @@ class Scratch3LearningMLBlocks {
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
         }
+
+        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+            item = this.deserializeSound(item);
+        }
+
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features);
         }).then(results => {
@@ -538,6 +543,10 @@ class Scratch3LearningMLBlocks {
             return 'NO MODEL YET';
         }
 
+        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+            item = this.deserializeSound(item);
+        }
+        
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
         }).then(results => {
@@ -563,6 +572,36 @@ class Scratch3LearningMLBlocks {
         }
 
     }
+
+    serializeSound(obj) {
+        return JSON.stringify({
+          ...obj,
+          rawAudio: {
+            ...obj.rawAudio,
+            data: Array.from(obj.rawAudio.data), // Convertir Float32Array a Array
+          },
+          spectrogram: {
+            ...obj.spectrogram,
+            data: Array.from(obj.spectrogram.data), // Convertir Float32Array a Array
+          },
+        });
+      }
+      
+      // Deserializar el objeto
+      deserializeSound(serializedObj) {
+        const obj = JSON.parse(serializedObj);
+        return {
+          ...obj,
+          rawAudio: {
+            ...obj.rawAudio,
+            data: new Float32Array(obj.rawAudio.data), // Reconstruir Float32Array
+          },
+          spectrogram: {
+            ...obj.spectrogram,
+            data: new Float32Array(obj.spectrogram.data), // Reconstruir Float32Array
+          },
+        };
+      }
 
     confidenceItem(args, utils) {
         if (this.runtime.lmlModelMetadata.data.type == 'image') {
@@ -667,10 +706,10 @@ class Scratch3LearningMLBlocks {
     recordAudio(args) {
         console.log(args);
         return collectExample("__").then(result => {
-            return {
+            return this.serializeSound({
                 'rawAudio': result.rawAudio,
                 'spectrogram': result.spectrogram
-            }
+            })
         })
     }
 
