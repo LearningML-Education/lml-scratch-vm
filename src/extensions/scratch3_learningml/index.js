@@ -546,7 +546,7 @@ class Scratch3LearningMLBlocks {
         if (this.runtime.lmlModelMetadata.data.type == 'audio') {
             item = this.deserializeSound(item);
         }
-        
+
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
         }).then(results => {
@@ -748,10 +748,7 @@ class Scratch3LearningMLBlocks {
                 item = args.ITEM;
                 break;
             case 'audio':
-                item = {
-                    'rawAudio': args.ITEM.rawAudio,
-                    'spectrogram': args.ITEM.spectrogram
-                };
+                item = this.deserializeSound(args.ITEM);                
 
         }
 
