@@ -89,10 +89,9 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;
-        this.setMode();
+        this.runtime = runtime;        
         this.setURLModels();
-      
+
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
             // this.runtime.modelZipContent es definido solo cuando se ha realizado
@@ -142,12 +141,6 @@ class Scratch3LearningMLBlocks {
                 </p>                 
           `,
         });
-    }
-
-    setMode() {
-        let params = new URLSearchParams(document.location.search);
-        this.autonomous = params.has("autonomous");
-        console.log(`autonomous ${this.autonomous}`);
     }
 
     setURLModels() {
@@ -316,142 +309,140 @@ class Scratch3LearningMLBlocks {
             }
         ];
 
+        blocks = blocks.concat(
+            [
+                {
+                    opcode: 'opsetModelDataType',
+                    text: formatMessage({
+                        id: 'learningml.opsetModelDataType',
+                        default: 'Set model type to [MODEL_TYPE]',
+                        description: 'Set model type'
+                    }),
+                    arguments: {
+                        MODEL_TYPE: {
+                            type: ArgumentType.STRING,
+                            menu: 'MODEL_TYPE',
+                            defaultValue: ModelType.TEXT
+                        },
+                        VALUE: {
+                            type: ArgumentType.STRING
+                        }
+                    }
+                },
+                {
+                    opcode: 'setDimension',
+                    text: formatMessage({
+                        id: 'learningml.setDimension',
+                        default: 'Set dimension to [DIMENSION]',
+                        description: 'Set dimension to set of numbers recognition'
+                    }),
+                    arguments: {
+                        DIMENSION: {
+                            type: ArgumentType.NUMBER,
+                            defaultValue: 4
+                        }
+                    }
+                },
+                {
+                    opcode: 'opsetModelAlgorithm',
+                    text: formatMessage({
+                        id: 'learningml.opsetModelAlgorithm',
+                        default: 'Use [MODEL_ALGORITHM] for learning',
+                        description: 'Choose Machine Learning ModelType to build a model'
+                    }),
+                    arguments: {
+                        MODEL_ALGORITHM: {
+                            type: ArgumentType.STRING,
+                            menu: 'MODEL_ALGORITHM_INFO',
+                            defaultValue: ModelName.SEQUENTIAL
+                        }
+                    }
+                },
+                {
+                    opcode: 'setSequentialHyperParam',
+                    text: formatMessage({
+                        id: 'learningml.setSequentialHyperParam',
+                        default: 'Set [SEQUENTIAL_HYPERPARAM] to [VALUE]',
+                        description: 'Set epochs hyperparam'
+                    }),
+                    arguments: {
+                        SEQUENTIAL_HYPERPARAM: {
+                            type: ArgumentType.STRING,
+                            menu: 'SEQUENTIAL_HYPERPARAM',
+                            defaultValue: SequentialHyperparam.EPOCHS
+                        },
+                        VALUE: {
+                            type: ArgumentType.NUMBER
+                        }
+                    }
+                },
+                {
+                    opcode: 'setKNNHyperParam',
+                    text: formatMessage({
+                        id: 'learningml.setKNNHyperParam',
+                        default: 'Set [KNN_HYPERPARAM] to [VALUE]',
+                        description: 'Set epochs hyperparam'
+                    }),
+                    arguments: {
+                        KNN_HYPERPARAM: {
+                            type: ArgumentType.STRING,
+                            menu: 'KNN_HYPERPARAM',
+                            defaultValue: KNNHyperparam.SEQUENTIAL
+                        },
+                        VALUE: {
+                            type: ArgumentType.NUMBER
+                        }
+                    }
+                },
+                {
+                    opcode: 'addItemToLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.addItemToLabel',
+                        default: 'Add item [ITEM] to label [LABEL]',
+                        description: 'Add an item to a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
+                {
+                    opcode: 'removeLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.removeLabel',
+                        default: 'Remove label [LABEL]',
+                        description: 'Remove a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
+                {
+                    opcode: 'learnAndWait',
+                    text: formatMessage({
+                        id: 'learningml.learnAndWait',
+                        default: 'Learn and wait',
+                        description: 'Build a new model'
+                    }),
+                },
+            ]
+        )
 
-        if (this.autonomous) {
-            blocks = blocks.concat(
-                [
-                    {
-                        opcode: 'opsetModelDataType',
-                        text: formatMessage({
-                            id: 'learningml.opsetModelDataType',
-                            default: 'Set model type to [MODEL_TYPE]',
-                            description: 'Set model type'
-                        }),
-                        arguments: {
-                            MODEL_TYPE: {
-                                type: ArgumentType.STRING,
-                                menu: 'MODEL_TYPE',
-                                defaultValue: ModelType.TEXT
-                            },
-                            VALUE: {
-                                type: ArgumentType.STRING
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'setDimension',
-                        text: formatMessage({
-                            id: 'learningml.setDimension',
-                            default: 'Set dimension to [DIMENSION]',
-                            description: 'Set dimension to set of numbers recognition'
-                        }),
-                        arguments: {
-                            DIMENSION: {
-                                type: ArgumentType.NUMBER,
-                                defaultValue: 4
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'opsetModelAlgorithm',
-                        text: formatMessage({
-                            id: 'learningml.opsetModelAlgorithm',
-                            default: 'Use [MODEL_ALGORITHM] for learning',
-                            description: 'Choose Machine Learning ModelType to build a model'
-                        }),
-                        arguments: {
-                            MODEL_ALGORITHM: {
-                                type: ArgumentType.STRING,
-                                menu: 'MODEL_ALGORITHM_INFO',
-                                defaultValue: ModelName.SEQUENTIAL
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'setSequentialHyperParam',
-                        text: formatMessage({
-                            id: 'learningml.setSequentialHyperParam',
-                            default: 'Set [SEQUENTIAL_HYPERPARAM] to [VALUE]',
-                            description: 'Set epochs hyperparam'
-                        }),
-                        arguments: {
-                            SEQUENTIAL_HYPERPARAM: {
-                                type: ArgumentType.STRING,
-                                menu: 'SEQUENTIAL_HYPERPARAM',
-                                defaultValue: SequentialHyperparam.EPOCHS
-                            },
-                            VALUE: {
-                                type: ArgumentType.NUMBER
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'setKNNHyperParam',
-                        text: formatMessage({
-                            id: 'learningml.setKNNHyperParam',
-                            default: 'Set [KNN_HYPERPARAM] to [VALUE]',
-                            description: 'Set epochs hyperparam'
-                        }),
-                        arguments: {
-                            KNN_HYPERPARAM: {
-                                type: ArgumentType.STRING,
-                                menu: 'KNN_HYPERPARAM',
-                                defaultValue: KNNHyperparam.SEQUENTIAL
-                            },
-                            VALUE: {
-                                type: ArgumentType.NUMBER
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'addItemToLabel',
-                        blockType: BlockType.COMMAND,
-                        text: formatMessage({
-                            id: 'learningml.addItemToLabel',
-                            default: 'Add item [ITEM] to label [LABEL]',
-                            description: 'Add an item to a label or class'
-                        }),
-                        arguments: {
-                            ITEM: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'item'
-                            },
-                            LABEL: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'label'
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'removeLabel',
-                        blockType: BlockType.COMMAND,
-                        text: formatMessage({
-                            id: 'learningml.removeLabel',
-                            default: 'Remove label [LABEL]',
-                            description: 'Remove a label or class'
-                        }),
-                        arguments: {
-                            ITEM: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'item'
-                            },
-                            LABEL: {
-                                type: ArgumentType.STRING,
-                                defaultValue: 'label'
-                            }
-                        }
-                    },
-                    {
-                        opcode: 'learnAndWait',
-                        text: formatMessage({
-                            id: 'learningml.learnAndWait',
-                            default: 'Learn and wait',
-                            description: 'Build a new model'
-                        }),
-                    },
-                ]
-            )
-        }
 
         console.log(blocks);
         return blocks;
@@ -788,7 +779,7 @@ class Scratch3LearningMLBlocks {
 
 
     learnAndWait(args) {
-        
+
         /**
          * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
          * el modelo que se generó en LML-Editor quedando, por tanto, desincronizado.
@@ -856,7 +847,7 @@ class Scratch3LearningMLBlocks {
              * ampliar las features originales con las que se hayan añadido con el bloque
              * add item to label
              */
-            if('features' in this.runtime.lmlModelMetadata.model){
+            if ('features' in this.runtime.lmlModelMetadata.model) {
                 let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
                 this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
             }
@@ -870,7 +861,7 @@ class Scratch3LearningMLBlocks {
                  * runtime con las que el proceso de entrenamiento ha definido.
                  */
                 this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
-                
+
                 return result;
             });
         });
