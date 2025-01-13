@@ -91,12 +91,7 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;
-<<<<<<< HEAD
-=======
-        this.setMode();
-        this.setURLModels();
->>>>>>> audio
+        this.runtime = runtime;        
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
