@@ -14,7 +14,9 @@ const {
     LMLModelFactory,
     transformObjectToMapWithTensors,
     combineMapsOfTensors,
-    extendArraysInObject
+    extendArraysInObject,
+    collectExample,
+    audioEncoder
 } = require('lml-algorithms');
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
@@ -89,7 +91,7 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;
+        this.runtime = runtime;        
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             console.log("PROJECT_LOADED event fired");
@@ -198,6 +200,8 @@ class Scratch3LearningMLBlocks {
             case 'numerical':
                 this.encoder = numericalEncoder;
                 break;
+            case 'audio':
+                this.encoder = audioEncoder;
         }
     }
 
@@ -298,7 +302,16 @@ class Scratch3LearningMLBlocks {
                         defaultValue: VideoState.ON
                     }
                 }
-            }
+            },
+            {
+                opcode: 'recordAudio',
+                blockType: BlockType.REPORTER,
+                text: formatMessage({
+                    id: 'learningml.recordaudio',
+                    default: 'Record audio',
+                    description: 'Record audio'
+                }),
+            },
         ];
 
         blocks = blocks.concat(
@@ -478,6 +491,7 @@ class Scratch3LearningMLBlocks {
         };
     }
     classify(item) {
+        console.log(item);
         console.log("CLASSIFY");
         if (!this.encoder) {
             return 'NO ENCODER YET';
@@ -490,6 +504,11 @@ class Scratch3LearningMLBlocks {
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
         }
+
+        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+            item = this.deserializeSound(item);
+        }
+
         return this.encoder([item]).then(features => {
             return this.runtime.lmlModel.classify(features);
         }).then(results => {
@@ -505,6 +524,10 @@ class Scratch3LearningMLBlocks {
 
         if (!this.runtime.lmlModel.model) {
             return 'NO MODEL YET';
+        }
+
+        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+            item = this.deserializeSound(item);
         }
 
         return this.encoder([item]).then(features => {
@@ -532,6 +555,36 @@ class Scratch3LearningMLBlocks {
         }
 
     }
+
+    serializeSound(obj) {
+        return JSON.stringify({
+          ...obj,
+          rawAudio: {
+            ...obj.rawAudio,
+            data: Array.from(obj.rawAudio.data), // Convertir Float32Array a Array
+          },
+          spectrogram: {
+            ...obj.spectrogram,
+            data: Array.from(obj.spectrogram.data), // Convertir Float32Array a Array
+          },
+        });
+      }
+      
+      // Deserializar el objeto
+      deserializeSound(serializedObj) {
+        const obj = JSON.parse(serializedObj);
+        return {
+          ...obj,
+          rawAudio: {
+            ...obj.rawAudio,
+            data: new Float32Array(obj.rawAudio.data), // Reconstruir Float32Array
+          },
+          spectrogram: {
+            ...obj.spectrogram,
+            data: new Float32Array(obj.spectrogram.data), // Reconstruir Float32Array
+          },
+        };
+      }
 
     confidenceItem(args, utils) {
         if (this.runtime.lmlModelMetadata.data.type == 'image') {
@@ -633,6 +686,16 @@ class Scratch3LearningMLBlocks {
         return b64Img;
     }
 
+    recordAudio(args) {
+        console.log(args);
+        return collectExample("__").then(result => {
+            return this.serializeSound({
+                'rawAudio': result.rawAudio,
+                'spectrogram': result.spectrogram
+            })
+        })
+    }
+
     addItemToLabel(args, utils) {
         let item;
         let label = args.LABEL;
@@ -667,6 +730,9 @@ class Scratch3LearningMLBlocks {
                 }
                 item = args.ITEM;
                 break;
+            case 'audio':
+                item = this.deserializeSound(args.ITEM);                
+
         }
 
         if (!('labels' in this.runtime.lmlModelMetadata.model.metadata)) {
@@ -920,7 +986,11 @@ class Scratch3LearningMLBlocks {
             {
                 text: 'Numerical',
                 value: 'numerical'
-            }
+            },
+            {
+                text: 'Audio',
+                value: 'audio'
+            },
         ];
     }
 

@@ -392,6 +392,37 @@ const serializeSound = function (sound) {
 };
 
 /**
+ * Esta función se introduce para serializar los valores Float32Array 
+ * procedentes del bloque `RecordAudio`
+ * @param {*} floatArray 
+ * @returns 
+ */
+const serializeFloat32Array = function(floatArray) {
+    // Convertimos el Float32Array en un ArrayBuffer
+    const buffer = floatArray.buffer;
+    
+    // Convertimos el ArrayBuffer en una cadena base64
+    const bytes = new Uint8Array(buffer);
+    const base64String = btoa(String.fromCharCode.apply(null, bytes));
+    
+    return base64String;
+}
+
+const deserializeFloat32Array = function(base64String) {
+    // Convertimos la cadena base64 a una cadena binaria
+    const binaryString = atob(base64String);
+    const bytes = new Uint8Array(binaryString.length);
+
+    // Llenamos el Uint8Array con los bytes de la cadena binaria
+    for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    // Creamos el Float32Array desde el ArrayBuffer subyacente
+    return new Float32Array(bytes.buffer);
+}
+
+/**
  * Serialize the given variables object.
  * @param {object} variables The variables to be serialized.
  * @return {object} A serialized representation of the variables. They get
@@ -413,6 +444,16 @@ const serializeVariables = function (variables) {
         }
         if (v.type === Variable.LIST_TYPE) {
             obj.lists[varId] = [v.name, v.value];
+            continue;
+        }
+
+        // Es una variable cuyo valor ha sido asignado por el bloque `Record Audio`
+        // y es de tipo `Floar32Array` el cual no es interpretado cuando se carga el 
+        // sb3. Así que lo serializaremos y en la carga lo deserializaremos.
+        // Añadimos a la serialización `AUDIO_RECORD` para saber en la deserialización
+        // que se trata de un `AUDIO_RECORD`.
+        if(v.value instanceof Float32Array){
+            obj.variables[varId] = [v.name, `AUDIO_RECORD-${serializeFloat32Array(v.value)}`];
             continue;
         }
 
@@ -1009,6 +1050,12 @@ const parseScratchObject = function (object, runtime, extensions, zip, assets) {
                 isCloud
             );
             if (isCloud) runtime.addCloudVariable();
+
+            // Si variab
+            if(typeof(variable[1]) == "string" && variable[1].indexOf("AUDIO_RECORD-") !== -1){                
+                variable[1] = deserializeFloat32Array(variable[1].replace("AUDIO_RECORD-",""));
+            }
+
             newVariable.value = variable[1];
             target.variables[newVariable.id] = newVariable;
         }
