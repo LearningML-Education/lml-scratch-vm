@@ -335,6 +335,44 @@ class Scratch3LearningMLBlocks {
                     }
                 },
                 {
+                    opcode: 'addItemToLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.addItemToLabel',
+                        default: 'Add item [ITEM] to label [LABEL]',
+                        description: 'Add an item to a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
+                {
+                    opcode: 'removeLabel',
+                    blockType: BlockType.COMMAND,
+                    text: formatMessage({
+                        id: 'learningml.removeLabel',
+                        default: 'Remove label [LABEL]',
+                        description: 'Remove a label or class'
+                    }),
+                    arguments: {
+                        ITEM: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'item'
+                        },
+                        LABEL: {
+                            type: ArgumentType.STRING,
+                            defaultValue: 'label'
+                        }
+                    }
+                },
+                {
                     opcode: 'setDimension',
                     text: formatMessage({
                         id: 'learningml.setDimension',
@@ -398,45 +436,7 @@ class Scratch3LearningMLBlocks {
                             type: ArgumentType.NUMBER
                         }
                     }
-                },
-                {
-                    opcode: 'addItemToLabel',
-                    blockType: BlockType.COMMAND,
-                    text: formatMessage({
-                        id: 'learningml.addItemToLabel',
-                        default: 'Add item [ITEM] to label [LABEL]',
-                        description: 'Add an item to a label or class'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'item'
-                        },
-                        LABEL: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'label'
-                        }
-                    }
-                },
-                {
-                    opcode: 'removeLabel',
-                    blockType: BlockType.COMMAND,
-                    text: formatMessage({
-                        id: 'learningml.removeLabel',
-                        default: 'Remove label [LABEL]',
-                        description: 'Remove a label or class'
-                    }),
-                    arguments: {
-                        ITEM: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'item'
-                        },
-                        LABEL: {
-                            type: ArgumentType.STRING,
-                            defaultValue: 'label'
-                        }
-                    }
-                },
+                },                                
                 {
                     opcode: 'learnAndWait',
                     text: formatMessage({
