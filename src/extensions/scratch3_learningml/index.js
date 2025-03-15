@@ -224,7 +224,7 @@ class Scratch3LearningMLBlocks {
 
     getBlocks() {
         let blocks = [
-            {
+            /* {
                 opcode: 'debug',
                 blockType: BlockType.REPORTER,
                 text: formatMessage({
@@ -238,7 +238,7 @@ class Scratch3LearningMLBlocks {
                         defaultValue: 'item'
                     }
                 }
-            },
+            }, */
             {
                 opcode: 'classifyItem',
                 blockType: BlockType.REPORTER,
