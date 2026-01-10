@@ -21,6 +21,9 @@ const {
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
 const { serialize } = require("../../serialization/sb3");
+const { serializeSound, deserializeSound } = require('./utils/audio');
+const { parseNumericalEntry } = require('./utils/validation');
+const { flattenTextDataset, mergeVocabulary } = require('./utils/vocabulary');
 
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
@@ -591,34 +594,12 @@ class Scratch3LearningMLBlocks {
     }
 
     serializeSound(obj) {
-        return JSON.stringify({
-          ...obj,
-          rawAudio: {
-            ...obj.rawAudio,
-            data: Array.from(obj.rawAudio.data), // Convertir Float32Array a Array
-          },
-          spectrogram: {
-            ...obj.spectrogram,
-            data: Array.from(obj.spectrogram.data), // Convertir Float32Array a Array
-          },
-        });
-      }
-      
-      // Deserializar el objeto
-      deserializeSound(serializedObj) {
-        const obj = JSON.parse(serializedObj);
-        return {
-          ...obj,
-          rawAudio: {
-            ...obj.rawAudio,
-            data: new Float32Array(obj.rawAudio.data), // Reconstruir Float32Array
-          },
-          spectrogram: {
-            ...obj.spectrogram,
-            data: new Float32Array(obj.spectrogram.data), // Reconstruir Float32Array
-          },
-        };
-      }
+        return serializeSound(obj);
+    }
+    
+    deserializeSound(serializedObj) {
+        return deserializeSound(serializedObj);
+    }
 
     confidenceItem(args, utils) {
         if (this.runtime.lmlModelMetadata.data.type == 'image') {
@@ -811,27 +792,15 @@ class Scratch3LearningMLBlocks {
     }
 
 
-    fromCSV2Array(csv) {
-        return csv.split(",").map(v => parseFloat(v));
-    }
-
     isValidNumberEntry(entry) {
-        let items = this.fromCSV2Array(entry);
-
-        // primero miramos que todas los items separados por coma sean números
-        if (items.some(item => isNaN(item))) return false;
-
-        // después comprobamos si this.runtime.lmlModelMetadata.data.dimension es nulo, lo cual significa que es
-        // la primera entrada y será la que define la dimensión de los vectores
-        if (this.runtime.lmlModelMetadata.data.dimension == undefined) {
-            this.runtime.lmlModelMetadata.data.dimension = items.length;
+        const { valid, dimension } = parseNumericalEntry(
+            entry,
+            this.runtime.lmlModelMetadata.data.dimension
+        );
+        if (dimension != null) {
+            this.runtime.lmlModelMetadata.data.dimension = dimension;
         }
-
-        // por último comprobamos que la dimensión del array items coincida con this.runtime.lmlModelMetadata.data.dimension
-        if (this.runtime.lmlModelMetadata.data.dimension != items.length) return false;
-
-        // si hemos llegado hasta aquí, todo está bien
-        return true;
+        return valid;
 
     }
 
@@ -894,7 +863,7 @@ class Scratch3LearningMLBlocks {
          * ejemplo, hay que construir o reconstruir el vocabulario
          */
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            let texts = Array.from(this.dataset.values()).map(set => Array.from(set)).flat();
+            let texts = flattenTextDataset(this.dataset);
             let vocabulary = buildVocabulary(texts);
 
             /**
@@ -903,15 +872,15 @@ class Scratch3LearningMLBlocks {
              * a la longitud del nuevo vocabulario
              */
             if ('encoder' in this.runtime.lmlModelMetadata) {
-                let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary
-                let len0 = voc0.length;
-                this.runtime.lmlModelMetadata.encoder.vocabulary =
-                    voc0.concat(vocabulary.filter(item => !voc0.includes(item)));
-                let len1 = this.runtime.lmlModelMetadata.encoder.vocabulary.length;
-                setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
+                let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary;
+                const merged = mergeVocabulary(voc0, vocabulary);
+                this.runtime.lmlModelMetadata.encoder.vocabulary = merged.vocabulary;
+                setVocabulary(merged.vocabulary);
 
-                this.runtime.lmlModelMetadata.model.features =
-                    extendArraysInObject(this.runtime.lmlModelMetadata.model.features, len1 - len0);
+                if (merged.delta > 0) {
+                    this.runtime.lmlModelMetadata.model.features =
+                        extendArraysInObject(this.runtime.lmlModelMetadata.model.features, merged.delta);
+                }
             }
             /**
              * si el modelo se está creando desde cero (no viene del localstorage
