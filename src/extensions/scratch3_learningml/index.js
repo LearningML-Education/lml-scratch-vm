@@ -4,6 +4,7 @@ const BlockType = require('../../extension-support/block-type');
 const Runtime = require('../../engine/runtime');
 const Cast = require('../../util/cast');
 const base64js = require('base64-js');
+const tf = require('@tensorflow/tfjs');
 const formatMessage = require('format-message');
 const {
     numericalEncoder,
@@ -126,6 +127,7 @@ class Scratch3LearningMLBlocks {
         this.state = new DatasetState();
         // Toggle to enable verbose logs during local debugging.
         this.debugEnabled = false;
+        this.webglFallbackAttempted = false;
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             if (this.debugEnabled) {
@@ -216,12 +218,43 @@ class Scratch3LearningMLBlocks {
     setModelDataType(modelDataType) {
         this.resetDataset();
         this.resetFeatures();
+        if (this.runtime.lmlModelMetadata?.model) {
+            delete this.runtime.lmlModelMetadata.model.features;
+        }
+        if (this.runtime.lmlModelMetadata) {
+            delete this.runtime.lmlModelMetadata.encoder;
+        }
         this.setEncoder(modelDataType);
     }
 
     setModelAlgorithm(modelAlgorithm) {
         this.runtime.lmlModelMetadata.model.metadata.modelAlgorithm = modelAlgorithm;
         this.runtime.lmlModel = LMLModelFactory.createModel(modelAlgorithm);
+    }
+
+    isWebglError(error) {
+        const message = (error?.message || '').toLowerCase();
+        return (
+            message.includes('webgl') ||
+            message.includes('context_lost_webgl') ||
+            message.includes('failed to link vertex and fragment shaders') ||
+            message.includes('no valid shader program') ||
+            message.includes('object does not belong to this context')
+        );
+    }
+
+    async withWebglFallback(operation) {
+        try {
+            return await operation();
+        } catch (error) {
+            if (this.webglFallbackAttempted || !this.isWebglError(error) || tf.getBackend?.() !== 'webgl') {
+                throw error;
+            }
+            this.webglFallbackAttempted = true;
+            await tf.setBackend('cpu');
+            await tf.ready();
+            return operation();
+        }
     }
 
     setEncoder(modelDataType) {
@@ -559,7 +592,7 @@ class Scratch3LearningMLBlocks {
             item = this.deserializeSound(item);
         }
 
-        const features = await this.encoder([item]);
+        const features = await this.withWebglFallback(() => this.encoder([item]));
         const results = await this.runtime.lmlModel.classify(features);
         if (this.debugEnabled) {
             console.log(results);
@@ -588,7 +621,7 @@ class Scratch3LearningMLBlocks {
             item = this.deserializeSound(item);
         }
 
-        const features = await this.encoder([item]);
+        const features = await this.withWebglFallback(() => this.encoder([item]));
         const results = await this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
         if (this.debugEnabled) {
             console.log(results);
@@ -910,7 +943,7 @@ class Scratch3LearningMLBlocks {
          */
         const promises = [];
         this.state.dataset.forEach((element, key) => {
-            promises.push(this.encoder(Array.from(element)).then(features => {
+            promises.push(this.withWebglFallback(() => this.encoder(Array.from(element))).then(features => {
                 this.state.setFeature(key, features);
             }));
         });
@@ -923,12 +956,30 @@ class Scratch3LearningMLBlocks {
          */
         if ('features' in this.runtime.lmlModelMetadata.model) {
             let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
-            this.state.features = combineMapsOfTensors(this.state.features, originalFeatures);
+            let expectedDim = null;
+            for (const tensor of this.state.features.values()) {
+                if (tensor?.shape?.length) {
+                    expectedDim = tensor.shape[1];
+                    break;
+                }
+            }
+            let isCompatible = true;
+            if (expectedDim != null) {
+                for (const tensor of originalFeatures.values()) {
+                    if (tensor?.shape?.[1] !== expectedDim) {
+                        isCompatible = false;
+                        break;
+                    }
+                }
+            }
+            if (isCompatible) {
+                this.state.features = combineMapsOfTensors(this.state.features, originalFeatures);
+            }
         }
         if (this.debugEnabled) {
             console.log(this.state.features);
         }
-        const result = await this.runtime.lmlModel.train(this.state.features);
+        const result = await this.withWebglFallback(() => this.runtime.lmlModel.train(this.state.features));
         if (this.debugEnabled) {
             console.log(result);
         }
