@@ -24,6 +24,18 @@ const { serialize } = require("../../serialization/sb3");
 const { serializeSound, deserializeSound } = require('./utils/audio');
 const { parseNumericalEntry } = require('./utils/validation');
 const { flattenTextDataset, mergeVocabulary } = require('./utils/vocabulary');
+const DatasetState = require('./utils/dataset-state');
+const Errors = {
+    NO_ENCODER: 'NO ENCODER YET',
+    NO_MODEL: 'NO MODEL YET',
+    NO_VOCABULARY: 'NO VOCABULARY',
+    NO_IMAGE: 'NO_IMAGE',
+    NO_VIDEO: 'NO VIDEO',
+    BAD_STRING: 'BAD STRING',
+    VIDEO_OFF: 'video is off',
+    BAD_IMAGE: 'BAD IMAGE',
+    BAD_NUMBER: 'BAD NUMBER OR BAD DIMENSION'
+};
 
 /**
  * Icon png to be displayed at the left edge of each extension block, encoded as a data URI.
@@ -111,14 +123,21 @@ class Scratch3LearningMLBlocks {
     constructor(runtime) {
 
         this.runtime = runtime;        
+        this.state = new DatasetState();
+        // Toggle to enable verbose logs during local debugging.
+        this.debugEnabled = false;
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
-            console.log("PROJECT_LOADED event fired");
+            if (this.debugEnabled) {
+                console.log("PROJECT_LOADED event fired");
+            }
             // this.runtime.modelZipContent es definido solo cuando se ha realizado
             // la carga de un modelo desde el menú `Archivo -> Load ML Model from your computer`
             this.runtime.modelZipContent = null;
             this.loadModel();
-            console.log("PROJECT LOADED");
+            if (this.debugEnabled) {
+                console.log("PROJECT LOADED");
+            }
         });
 
         this.bcEditor = new BroadcastChannel('lml-editor');
@@ -164,7 +183,9 @@ class Scratch3LearningMLBlocks {
     }    
 
     loadModel() {
-        console.log("LOAD MODEL");
+        if (this.debugEnabled) {
+            console.log("LOAD MODEL");
+        }
         let that = this;
         return LMLModelFactory.load(this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
@@ -178,22 +199,18 @@ class Scratch3LearningMLBlocks {
     }
 
     resetDataset() {
-        this.dataset = new Map();
         try {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
         } catch {
-            console.log("this.runtime.lmlModelMetadata.model.metadata.label aún no definido");
+            if (this.debugEnabled) {
+                console.log("this.runtime.lmlModelMetadata.model.metadata.label aún no definido");
+            }
         }
+        this.state.resetDataset(this.runtime.lmlModelMetadata?.model?.metadata?.labels);
     }
 
     resetFeatures() {
-        if (this.featureset) {
-            this.featureset.forEach((element, key) => {
-                this.featureset.get(key).dispose();
-            });
-        }
-
-        this.featureset = new Map();
+        this.state.resetFeatures();
     }
 
     setModelDataType(modelDataType) {
@@ -474,7 +491,9 @@ class Scratch3LearningMLBlocks {
         )
 
 
-        console.log(blocks);
+        if (this.debugEnabled) {
+            console.log(blocks);
+        }
         return blocks;
     }
 
@@ -515,21 +534,23 @@ class Scratch3LearningMLBlocks {
             }
         };
     }
-    classify(item) {
-        console.log(item);
-        console.log("CLASSIFY");
+    async classify(item) {
+        if (this.debugEnabled) {
+            console.log(item);
+            console.log("CLASSIFY");
+        }
         if (!this.encoder) {
-            return 'NO ENCODER YET';
+            return Errors.NO_ENCODER;
         }
 
         if (!this.runtime.lmlModel.model) {
-            return 'NO MODEL YET';
+            return Errors.NO_MODEL;
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
             if (!vocabulary) {
-                return 'NO VOCABULARY';
+                return Errors.NO_VOCABULARY;
             }
             setVocabulary(vocabulary);
         }
@@ -538,27 +559,27 @@ class Scratch3LearningMLBlocks {
             item = this.deserializeSound(item);
         }
 
-        return this.encoder([item]).then(features => {
-            return this.runtime.lmlModel.classify(features);
-        }).then(results => {
+        const features = await this.encoder([item]);
+        const results = await this.runtime.lmlModel.classify(features);
+        if (this.debugEnabled) {
             console.log(results);
-            return results[0][0]
-        })
+        }
+        return results[0][0];
     }
 
-    confidence(item) {
+    async confidence(item) {
         if (!this.encoder) {
-            return 'NO ENCODER YET';
+            return Errors.NO_ENCODER;
         }
 
         if (!this.runtime.lmlModel.model) {
-            return 'NO MODEL YET';
+            return Errors.NO_MODEL;
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
             const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
             if (!vocabulary) {
-                return 'NO VOCABULARY';
+                return Errors.NO_VOCABULARY;
             }
             setVocabulary(vocabulary);
         }
@@ -567,17 +588,16 @@ class Scratch3LearningMLBlocks {
             item = this.deserializeSound(item);
         }
 
-        return this.encoder([item]).then(features => {
-            return this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
-        }).then(results => {
+        const features = await this.encoder([item]);
+        const results = await this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
+        if (this.debugEnabled) {
             console.log(results);
-            let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
-            if (r.includes('.')) {
-                r = r.replace(/\.?0+$/, '');
-            }
-            return r;
-        })
-
+        }
+        let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
+        if (r.includes('.')) {
+            r = r.replace(/\.?0+$/, '');
+        }
+        return r;
     }
 
     classifyItem(args, utils) {
@@ -633,7 +653,7 @@ class Scratch3LearningMLBlocks {
         let sprite = utils.target.sprite.costumes[args.ITEM - 1];
 
         if (sprite == undefined)
-            return Promise.resolve("NO_IMAGE");
+            return Promise.resolve(Errors.NO_IMAGE);
 
         let src = this.encodeDataURI(sprite.asset);
 
@@ -665,7 +685,7 @@ class Scratch3LearningMLBlocks {
 
         }
 
-        return Promise.resolve("NO VIDEO");
+        return Promise.resolve(Errors.NO_VIDEO);
     }
 
 
@@ -702,7 +722,9 @@ class Scratch3LearningMLBlocks {
     }
 
     recordAudio(args) {
-        console.log(args);
+        if (this.debugEnabled) {
+            console.log(args);
+        }
         return collectExample("__").then(result => {
             return this.serializeSound({
                 'rawAudio': result.rawAudio,
@@ -718,14 +740,14 @@ class Scratch3LearningMLBlocks {
         switch (this.runtime.lmlModelMetadata.data.type) {
             case 'text':
                 if (typeof args.ITEM != 'string' || args.ITEM == '%__video__%') {
-                    return Promise.resolve('BAD STRING');
+                    return Promise.resolve(Errors.BAD_STRING);
                 }
                 item = args.ITEM;
                 break;
             case 'image':
                 if (args.ITEM == '%__video__%') {
                     let video = this.runtime.ioDevices.video.provider._video;
-                    if (!video) return Promise.resolve("video is off");
+                    if (!video) return Promise.resolve(Errors.VIDEO_OFF);
 
                     video.height = IMAGE_SIZE;
                     video.width = IMAGE_SIZE;
@@ -736,12 +758,12 @@ class Scratch3LearningMLBlocks {
                     let sprite = utils.target.sprite.costumes[args.ITEM - 1];
                     item = this.encodeDataURI(sprite.asset);
                 } else {
-                    return Promise.resolve('BAD IMAGE');
+                    return Promise.resolve(Errors.BAD_IMAGE);
                 }
                 break;
             case 'numerical':
                 if (!this.isValidNumberEntry(args.ITEM)) {
-                    return Promise.resolve('BAD NUMBER OR BAD DIMENSION');
+                    return Promise.resolve(Errors.BAD_NUMBER);
                 }
                 item = args.ITEM;
                 break;
@@ -754,41 +776,29 @@ class Scratch3LearningMLBlocks {
             this.runtime.lmlModelMetadata.model.metadata.labels = [];
         }
 
-        if (!this.dataset) {
-            this.dataset = new Map();
+        /**
+         * Podría ocurrir que se esté construyendo un nuevo dataset existiendo ya
+         * un modelo en el localStorage y, por tanto, existiendo la etiqueta en
+         * this.runtime.lmlModelMetadata.model.metadata.labels. En ese caso no hay 
+         * que añadir la etiqueta a this.runtime.lmlModelMetadata.model.metadata.labels
+         */
+        this.state.addItem(label, item, this.runtime.lmlModelMetadata.model.metadata.labels);
+
+        if (this.debugEnabled) {
+            console.log(this.state.dataset);
         }
-
-        if (!this.dataset.has(label)) {
-            /**
-             * Podría ocurrir que se esté construyendo un nuevo dataset existiendo ya
-             * un modelo en el localStorage y, por tanto, existiendo la etiqueta en
-             * this.runtime.lmlModelMetadata.model.metadata.labels. En ese caso no hay 
-             * que añadir la etiqueta a this.runtime.lmlModelMetadata.model.metadata.labels
-             */
-            if (!(this.runtime.lmlModelMetadata.model.metadata.labels.includes(label))) {
-                this.runtime.lmlModelMetadata.model.metadata.labels.push(label);
-            }
-            this.dataset.set(label, new Set());
-        }
-
-        this.dataset.set(label, this.dataset.get(label).add(item));
-
-        console.log(this.dataset);
 
         return Promise.resolve("OK");
 
     }
 
     removeLabel(args) {
-        this.dataset.delete(args.LABEL);
-        this.featureset.delete(args.LABEL);
-        const index = this.runtime.lmlModelMetadata.model.metadata.labels.indexOf(args.LABEL);
-        if (index > -1) {
-            this.runtime.lmlModelMetadata.model.metadata.labels.splice(index, 1);
-        }
+        this.state.removeLabel(args.LABEL, this.runtime.lmlModelMetadata.model.metadata.labels);
 
-        console.log(this.dataset);
-        console.log(this.featureset);
+        if (this.debugEnabled) {
+            console.log(this.state.dataset);
+            console.log(this.state.features);
+        }
     }
 
 
@@ -813,7 +823,9 @@ class Scratch3LearningMLBlocks {
     }
 
     setSequentialHyperParam(args) {
-        console.log(args);
+        if (this.debugEnabled) {
+            console.log(args);
+        }
         switch (args.SEQUENTIAL_HYPERPARAM) {
             case 'epochs':
                 this.runtime.lmlModelMetadata.model.metadata.hyperparameters.epochs = parseInt(args.VALUE);
@@ -830,7 +842,9 @@ class Scratch3LearningMLBlocks {
     }
 
     setKNNHyperParam(args) {
-        console.log(args);
+        if (this.debugEnabled) {
+            console.log(args);
+        }
         this.runtime.lmlModelMetadata.model.metadata.hyperparameters.K = parseInt(args.VALUE);
     }
 
@@ -839,7 +853,7 @@ class Scratch3LearningMLBlocks {
     }
 
 
-    learnAndWait(args) {
+    async learnAndWait(args) {
 
         /**
          * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
@@ -855,15 +869,13 @@ class Scratch3LearningMLBlocks {
         this.setModelHyperParameters();
         this.resetFeatures();
 
-        let promises = [];
-
         /**
          * Si el modelo es de tipo texto, al ser el encoder dependiente
          * del vocabulario y este, a su vez, dependiente de los textos de
          * ejemplo, hay que construir o reconstruir el vocabulario
          */
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            let texts = flattenTextDataset(this.dataset);
+            let texts = flattenTextDataset(this.state.dataset);
             let vocabulary = buildVocabulary(texts);
 
             /**
@@ -896,46 +908,51 @@ class Scratch3LearningMLBlocks {
          * Aquí se crea el featureset a partir de los datos que se hayan añadido a 
          * través del bloque add item to label
          */
-        this.dataset.forEach((element, key) => {
+        const promises = [];
+        this.state.dataset.forEach((element, key) => {
             promises.push(this.encoder(Array.from(element)).then(features => {
-                this.featureset.set(key, features);
+                this.state.setFeature(key, features);
             }));
         });
 
-        return Promise.all(promises).then(() => {
-            /**
-             * si ya se ha cargado un modelo desde el localstorage o desde disco, hay que 
-             * ampliar las features originales con las que se hayan añadido con el bloque
-             * add item to label
-             */
-            if ('features' in this.runtime.lmlModelMetadata.model) {
-                let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
-                this.featureset = combineMapsOfTensors(this.featureset, originalFeatures);
-            }
-            console.log(this.featureset);
-            return this.runtime.lmlModel.train(this.featureset).then(result => {
-                console.log(result);
-                /**
-                 * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
-                 * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
-                 * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
-                 * runtime con las que el proceso de entrenamiento ha definido.
-                 */
-                this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
+        await Promise.all(promises);
+        /**
+         * si ya se ha cargado un modelo desde el localstorage o desde disco, hay que 
+         * ampliar las features originales con las que se hayan añadido con el bloque
+         * add item to label
+         */
+        if ('features' in this.runtime.lmlModelMetadata.model) {
+            let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
+            this.state.features = combineMapsOfTensors(this.state.features, originalFeatures);
+        }
+        if (this.debugEnabled) {
+            console.log(this.state.features);
+        }
+        const result = await this.runtime.lmlModel.train(this.state.features);
+        if (this.debugEnabled) {
+            console.log(result);
+        }
+        /**
+         * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
+         * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
+         * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
+         * runtime con las que el proceso de entrenamiento ha definido.
+         */
+        this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
 
-                return result;
-            });
-        });
+        return result;
     }
 
     debug() {
-        console.log(this.dataset);
-        console.log(this.featureset);
+        if (!this.debugEnabled) {
+            return;
+        }
+        console.log(this.state.dataset);
+        console.log(this.state.features);
         console.log(this.runtime.lmlModel);
         console.log("this.runtime.lmlModelMetadata");
         console.log(this.runtime.lmlModelMetadata);
         console.log("END DEBUG");
-
     }
 
     get MODEL_ALGORITHM_INFO() {
