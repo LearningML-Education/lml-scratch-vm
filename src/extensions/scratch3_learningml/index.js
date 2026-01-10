@@ -70,6 +70,22 @@ const ModelType = {
     NUMBER: 'numerical'
 }
 
+const normalizeVocabulary = (candidate) => {
+    if (Array.isArray(candidate)) {
+        return candidate.length ? candidate : null;
+    }
+    if (candidate && Array.isArray(candidate.vocabulary)) {
+        return candidate.vocabulary.length ? candidate.vocabulary : null;
+    }
+    if (candidate && typeof candidate === 'object') {
+        const values = Object.values(candidate);
+        if (values.length && values.every(item => typeof item === 'string' || typeof item === 'number')) {
+            return values;
+        }
+    }
+    return null;
+};
+
 class Scratch3LearningMLBlocks {
     /**
      * @return {string} - the name of this extension.
@@ -193,6 +209,12 @@ class Scratch3LearningMLBlocks {
         switch (modelDataType) {
             case 'text':
                 this.encoder = bowEncoder;
+                if (this.runtime.lmlModelMetadata.encoder) {
+                    const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary || this.runtime.lmlModelMetadata.encoder);
+                    if (vocabulary) {
+                        setVocabulary(vocabulary);
+                    }
+                }
                 break;
             case 'image':
                 this.encoder = getMobilenetEncoder();
@@ -502,7 +524,11 @@ class Scratch3LearningMLBlocks {
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            setVocabulary(this.runtime.lmlModelMetadata.encoder.vocabulary);
+            const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+            if (!vocabulary) {
+                return 'NO VOCABULARY';
+            }
+            setVocabulary(vocabulary);
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'audio') {
@@ -524,6 +550,14 @@ class Scratch3LearningMLBlocks {
 
         if (!this.runtime.lmlModel.model) {
             return 'NO MODEL YET';
+        }
+
+        if (this.runtime.lmlModelMetadata.data.type == 'text') {
+            const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+            if (!vocabulary) {
+                return 'NO VOCABULARY';
+            }
+            setVocabulary(vocabulary);
         }
 
         if (this.runtime.lmlModelMetadata.data.type == 'audio') {
