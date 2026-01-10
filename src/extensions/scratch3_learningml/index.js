@@ -128,6 +128,7 @@ class Scratch3LearningMLBlocks {
         // Toggle to enable verbose logs during local debugging.
         this.debugEnabled = false;
         this.webglFallbackAttempted = false;
+        this.forceCpuBackendForChrome();
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             if (this.debugEnabled) {
@@ -230,6 +231,18 @@ class Scratch3LearningMLBlocks {
     setModelAlgorithm(modelAlgorithm) {
         this.runtime.lmlModelMetadata.model.metadata.modelAlgorithm = modelAlgorithm;
         this.runtime.lmlModel = LMLModelFactory.createModel(modelAlgorithm);
+    }
+
+    forceCpuBackendForChrome() {
+        if (typeof navigator === 'undefined') {
+            return;
+        }
+        const ua = navigator.userAgent || '';
+        const isChrome = /Chrome\//.test(ua) && !/Edg\//.test(ua) && !/OPR\//.test(ua);
+        if (!isChrome) {
+            return;
+        }
+        tf.setBackend('cpu').then(() => tf.ready());
     }
 
     isWebglError(error) {
@@ -580,24 +593,27 @@ class Scratch3LearningMLBlocks {
             return Errors.NO_MODEL;
         }
 
-        if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
-            if (!vocabulary) {
-                return Errors.NO_VOCABULARY;
+        return this.withWebglFallback(async () => {
+            if (this.runtime.lmlModelMetadata.data.type == 'text') {
+                const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+                if (!vocabulary) {
+                    return Errors.NO_VOCABULARY;
+                }
+                setVocabulary(vocabulary);
             }
-            setVocabulary(vocabulary);
-        }
 
-        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
-            item = this.deserializeSound(item);
-        }
+            let encodedItem = item;
+            if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+                encodedItem = this.deserializeSound(item);
+            }
 
-        const features = await this.withWebglFallback(() => this.encoder([item]));
-        const results = await this.runtime.lmlModel.classify(features);
-        if (this.debugEnabled) {
-            console.log(results);
-        }
-        return results[0][0];
+            const features = await this.encoder([encodedItem]);
+            const results = await this.runtime.lmlModel.classify(features);
+            if (this.debugEnabled) {
+                console.log(results);
+            }
+            return results[0][0];
+        });
     }
 
     async confidence(item) {
@@ -609,28 +625,31 @@ class Scratch3LearningMLBlocks {
             return Errors.NO_MODEL;
         }
 
-        if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
-            if (!vocabulary) {
-                return Errors.NO_VOCABULARY;
+        return this.withWebglFallback(async () => {
+            if (this.runtime.lmlModelMetadata.data.type == 'text') {
+                const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+                if (!vocabulary) {
+                    return Errors.NO_VOCABULARY;
+                }
+                setVocabulary(vocabulary);
             }
-            setVocabulary(vocabulary);
-        }
 
-        if (this.runtime.lmlModelMetadata.data.type == 'audio') {
-            item = this.deserializeSound(item);
-        }
+            let encodedItem = item;
+            if (this.runtime.lmlModelMetadata.data.type == 'audio') {
+                encodedItem = this.deserializeSound(item);
+            }
 
-        const features = await this.withWebglFallback(() => this.encoder([item]));
-        const results = await this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
-        if (this.debugEnabled) {
-            console.log(results);
-        }
-        let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
-        if (r.includes('.')) {
-            r = r.replace(/\.?0+$/, '');
-        }
-        return r;
+            const features = await this.encoder([encodedItem]);
+            const results = await this.runtime.lmlModel.classify(features, this.runtime.lmlModelMetadata.model.metadata.labels);
+            if (this.debugEnabled) {
+                console.log(results);
+            }
+            let r = parseFloat(100 * results[0][1]).toFixed(3).toString();
+            if (r.includes('.')) {
+                r = r.replace(/\.?0+$/, '');
+            }
+            return r;
+        });
     }
 
     classifyItem(args, utils) {
@@ -887,111 +906,112 @@ class Scratch3LearningMLBlocks {
 
 
     async learnAndWait(args) {
-
-        /**
-         * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
-         * el modelo que se generó en LML-Editor quedando, por tanto, desincronizado.
-         * Así que el objeto `lmlModel` del localStorage ya no es necesario, pues solo se usó
-         * para generar el modelo cuando se venía de LML-Editor o se cargó el modelo desde disco.
-         * Para evitar confusiones, en este momento se borra el `lmlModel` del localStorage.
-         * 
-         * Si se vuelve a generar un modelo con LML-Editor o cargando desde disco, `lmlModel`
-         * volverá a crearse en el localStorage y un nuevo modelo se cargará.
-         */
-        localStorage.removeItem('lmlModel');
-        this.setModelHyperParameters();
-        this.resetFeatures();
-
-        /**
-         * Si el modelo es de tipo texto, al ser el encoder dependiente
-         * del vocabulario y este, a su vez, dependiente de los textos de
-         * ejemplo, hay que construir o reconstruir el vocabulario
-         */
-        if (this.runtime.lmlModelMetadata.data.type == 'text') {
-            let texts = flattenTextDataset(this.state.dataset);
-            let vocabulary = buildVocabulary(texts);
+        return this.withWebglFallback(async () => {
+            /**
+             * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
+             * el modelo que se generó en LML-Editor quedando, por tanto, desincronizado.
+             * Así que el objeto `lmlModel` del localStorage ya no es necesario, pues solo se usó
+             * para generar el modelo cuando se venía de LML-Editor o se cargó el modelo desde disco.
+             * Para evitar confusiones, en este momento se borra el `lmlModel` del localStorage.
+             * 
+             * Si se vuelve a generar un modelo con LML-Editor o cargando desde disco, `lmlModel`
+             * volverá a crearse en el localStorage y un nuevo modelo se cargará.
+             */
+            localStorage.removeItem('lmlModel');
+            this.setModelHyperParameters();
+            this.resetFeatures();
 
             /**
-             * si ya se ha cargado un modelo desde el localstorage o desde disco
-             * hay que ampliar el vocabulario y extender la dimensión de las features
-             * a la longitud del nuevo vocabulario
+             * Si el modelo es de tipo texto, al ser el encoder dependiente
+             * del vocabulario y este, a su vez, dependiente de los textos de
+             * ejemplo, hay que construir o reconstruir el vocabulario
              */
-            if ('encoder' in this.runtime.lmlModelMetadata) {
-                let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary;
-                const merged = mergeVocabulary(voc0, vocabulary);
-                this.runtime.lmlModelMetadata.encoder.vocabulary = merged.vocabulary;
-                setVocabulary(merged.vocabulary);
+            if (this.runtime.lmlModelMetadata.data.type == 'text') {
+                let texts = flattenTextDataset(this.state.dataset);
+                let vocabulary = buildVocabulary(texts);
 
-                if (merged.delta > 0) {
-                    this.runtime.lmlModelMetadata.model.features =
-                        extendArraysInObject(this.runtime.lmlModelMetadata.model.features, merged.delta);
+                /**
+                 * si ya se ha cargado un modelo desde el localstorage o desde disco
+                 * hay que ampliar el vocabulario y extender la dimensión de las features
+                 * a la longitud del nuevo vocabulario
+                 */
+                if ('encoder' in this.runtime.lmlModelMetadata) {
+                    let voc0 = this.runtime.lmlModelMetadata.encoder.vocabulary;
+                    const merged = mergeVocabulary(voc0, vocabulary);
+                    this.runtime.lmlModelMetadata.encoder.vocabulary = merged.vocabulary;
+                    setVocabulary(merged.vocabulary);
+
+                    if (merged.delta > 0) {
+                        this.runtime.lmlModelMetadata.model.features =
+                            extendArraysInObject(this.runtime.lmlModelMetadata.model.features, merged.delta);
+                    }
                 }
+                /**
+                 * si el modelo se está creando desde cero (no viene del localstorage
+                 * o del disco), hay que definir this.runtime.lmlModelMetadata.encoder.vocabulary
+                 */
+                else {
+                    this.runtime.lmlModelMetadata.encoder = { vocabulary };
+                }
+
             }
+
             /**
-             * si el modelo se está creando desde cero (no viene del localstorage
-             * o del disco), hay que definir this.runtime.lmlModelMetadata.encoder.vocabulary
+             * Aquí se crea el featureset a partir de los datos que se hayan añadido a 
+             * través del bloque add item to label
              */
-            else {
-                this.runtime.lmlModelMetadata.encoder = { vocabulary };
-            }
+            const promises = [];
+            this.state.dataset.forEach((element, key) => {
+                promises.push(this.encoder(Array.from(element)).then(features => {
+                    this.state.setFeature(key, features);
+                }));
+            });
 
-        }
-
-        /**
-         * Aquí se crea el featureset a partir de los datos que se hayan añadido a 
-         * través del bloque add item to label
-         */
-        const promises = [];
-        this.state.dataset.forEach((element, key) => {
-            promises.push(this.withWebglFallback(() => this.encoder(Array.from(element))).then(features => {
-                this.state.setFeature(key, features);
-            }));
-        });
-
-        await Promise.all(promises);
-        /**
-         * si ya se ha cargado un modelo desde el localstorage o desde disco, hay que 
-         * ampliar las features originales con las que se hayan añadido con el bloque
-         * add item to label
-         */
-        if ('features' in this.runtime.lmlModelMetadata.model) {
-            let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
-            let expectedDim = null;
-            for (const tensor of this.state.features.values()) {
-                if (tensor?.shape?.length) {
-                    expectedDim = tensor.shape[1];
-                    break;
-                }
-            }
-            let isCompatible = true;
-            if (expectedDim != null) {
-                for (const tensor of originalFeatures.values()) {
-                    if (tensor?.shape?.[1] !== expectedDim) {
-                        isCompatible = false;
+            await Promise.all(promises);
+            /**
+             * si ya se ha cargado un modelo desde el localstorage o desde disco, hay que 
+             * ampliar las features originales con las que se hayan añadido con el bloque
+             * add item to label
+             */
+            if ('features' in this.runtime.lmlModelMetadata.model) {
+                let originalFeatures = transformObjectToMapWithTensors(this.runtime.lmlModelMetadata.model.features);
+                let expectedDim = null;
+                for (const tensor of this.state.features.values()) {
+                    if (tensor?.shape?.length) {
+                        expectedDim = tensor.shape[1];
                         break;
                     }
                 }
+                let isCompatible = true;
+                if (expectedDim != null) {
+                    for (const tensor of originalFeatures.values()) {
+                        if (tensor?.shape?.[1] !== expectedDim) {
+                            isCompatible = false;
+                            break;
+                        }
+                    }
+                }
+                if (isCompatible) {
+                    this.state.features = combineMapsOfTensors(this.state.features, originalFeatures);
+                }
             }
-            if (isCompatible) {
-                this.state.features = combineMapsOfTensors(this.state.features, originalFeatures);
+            if (this.debugEnabled) {
+                console.log(this.state.features);
             }
-        }
-        if (this.debugEnabled) {
-            console.log(this.state.features);
-        }
-        const result = await this.withWebglFallback(() => this.runtime.lmlModel.train(this.state.features));
-        if (this.debugEnabled) {
-            console.log(result);
-        }
-        /**
-         * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
-         * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
-         * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
-         * runtime con las que el proceso de entrenamiento ha definido.
-         */
-        this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
+            const result = await this.runtime.lmlModel.train(this.state.features);
+            if (this.debugEnabled) {
+                console.log(result);
+            }
+            /**
+             * Como consecuencia de haber fusionado los datos que ya estaban en el localStorage
+             * con los que se han añadido a través de addItemToLabel, el número de etiquetas y/o
+             * el orden de estas ha podido variar, por esto hay que actualizar las que estan en el 
+             * runtime con las que el proceso de entrenamiento ha definido.
+             */
+            this.runtime.lmlModelMetadata.model.metadata.labels = this.runtime.lmlModel.labels;
 
-        return result;
+            return result;
+        });
     }
 
     debug() {
