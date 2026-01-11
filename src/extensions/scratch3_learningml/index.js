@@ -238,6 +238,20 @@ class Scratch3LearningMLBlocks {
             if (this.useServerAlgorithms) {
                 const algorithm = that.runtime.lmlModelMetadata?.model?.metadata?.modelAlgorithm || 'sequential';
                 that.runtime.lmlModel = algorithm === 'knn' ? new ServerKNN() : new ServerSequential();
+                let storedModel = that.runtime.lmlModelMetadata?.model;
+                if (result.loadedFrom === 'localstorage') {
+                    try {
+                        const parsed = JSON.parse(localStorage.getItem('lmlModel') || '{}');
+                        if (parsed?.model) {
+                            storedModel = parsed.model;
+                        }
+                    } catch {}
+                }
+                if (storedModel && storedModel.metadata) {
+                    that.runtime.lmlModel.serializedModel = storedModel;
+                    that.runtime.lmlModel.labels = storedModel.metadata.labels || [];
+                    that.runtime.lmlModel.isTrained = true;
+                }
             } else {
                 that.runtime.lmlModel = result.lmlModel;
             }
