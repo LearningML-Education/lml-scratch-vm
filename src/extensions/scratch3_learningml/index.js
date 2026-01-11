@@ -193,6 +193,18 @@ class Scratch3LearningMLBlocks {
         return LMLModelFactory.load(this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             that.runtime.lmlModel = result.lmlModel;
+            if (
+                result.loadedFrom === 'disk' &&
+                that.runtime.lmlModelMetadata?.data?.type === 'text' &&
+                !that.runtime.lmlModelMetadata.encoder
+            ) {
+                const vocabulary =
+                    that.runtime.lmlModelMetadata.data?.vocabulary ||
+                    that.runtime.lmlModelMetadata.data?.encoder?.vocabulary;
+                if (Array.isArray(vocabulary)) {
+                    that.runtime.lmlModelMetadata.encoder = { vocabulary };
+                }
+            }
             this.setEncoder(that.runtime.lmlModelMetadata.data.type);
             if (result.loadedFrom == 'disk') {
                 this.showModelInfo();
