@@ -212,7 +212,7 @@ class Scratch3LearningMLBlocks {
             console.log("LOAD MODEL");
         }
         let that = this;
-        return LMLModelFactory.load(this.runtime.modelZipContent).then(result => {
+        return LMLModelFactory.load(this.runtime.modelZipContent).then(async result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
             if (this.useServerAlgorithms && !that.runtime.lmlModelMetadata?.model?.metadata) {
                 that.runtime.lmlModelMetadata = {
@@ -245,6 +245,41 @@ class Scratch3LearningMLBlocks {
                         if (parsed?.model) {
                             storedModel = parsed.model;
                         }
+                    } catch {}
+                }
+                if (result.loadedFrom === 'disk' && storedModel?.weights && storedModel?.jsonFile) {
+                    const toBase64 = (arrayBuffer) => {
+                        let binary = '';
+                        const bytes = new Uint8Array(arrayBuffer);
+                        for (let i = 0; i < bytes.byteLength; i++) {
+                            binary += String.fromCharCode(bytes[i]);
+                        }
+                        return btoa(binary);
+                    };
+                    const readAsText = (file) =>
+                        new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.onerror = () => reject(reader.error);
+                            reader.readAsText(file);
+                        });
+                    const readAsArrayBuffer = (file) =>
+                        new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.onerror = () => reject(reader.error);
+                            reader.readAsArrayBuffer(file);
+                        });
+                    try {
+                        const jsonText = await readAsText(storedModel.jsonFile);
+                        const jsonFile = JSON.parse(jsonText);
+                        const weightsBuffer = await readAsArrayBuffer(storedModel.weights);
+                        storedModel = {
+                            metadata: storedModel.metadata,
+                            jsonFile,
+                            weights: toBase64(weightsBuffer),
+                            features: storedModel.features || null
+                        };
                     } catch {}
                 }
                 if (storedModel && storedModel.metadata) {
