@@ -7,18 +7,23 @@ const base64js = require('base64-js');
 const tf = require('@tensorflow/tfjs');
 const formatMessage = require('format-message');
 const {
+    isServerMode,
     numericalEncoder,
     bowEncoder,
     buildVocabulary,
     setVocabulary,
     getMobilenetEncoder,
     LMLModelFactory,
+    ClientLMLSequential,
+    ClientKNN,
+    ServerSequential,
+    ServerKNN,
     transformObjectToMapWithTensors,
     combineMapsOfTensors,
     extendArraysInObject,
     collectExample,
     audioEncoder
-} = require('lml-algorithms');
+} = require('../../util/lml-algorithms-bridge');
 const getBlockIconURI = require("./blockIcon");
 const Swal = require("sweetalert2");
 const { serialize } = require("../../serialization/sb3");
@@ -123,11 +128,15 @@ class Scratch3LearningMLBlocks {
      */
     constructor(runtime) {
 
-        this.runtime = runtime;        
+        this.runtime = runtime;
         this.state = new DatasetState();
         // Toggle to enable verbose logs during local debugging.
-        this.debugEnabled = false;
+        this.debugEnabled = true;
         this.webglFallbackAttempted = false;
+        this.useServerAlgorithms = isServerMode();
+        if (this.debugEnabled) {
+            console.log(`LML_ALGO_MODE=${this.useServerAlgorithms ? 'server' : 'client'}`);
+        }
         this.forceCpuBackendForChrome();
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
@@ -183,7 +192,7 @@ class Scratch3LearningMLBlocks {
                 </p>                 
           `,
         });
-    }    
+    }
 
     loadModel() {
         if (this.debugEnabled) {
@@ -192,7 +201,33 @@ class Scratch3LearningMLBlocks {
         let that = this;
         return LMLModelFactory.load(this.runtime.modelZipContent).then(result => {
             that.runtime.lmlModelMetadata = result.lmlModelMetadata;
-            that.runtime.lmlModel = result.lmlModel;
+            if (this.useServerAlgorithms && !that.runtime.lmlModelMetadata?.model?.metadata) {
+                that.runtime.lmlModelMetadata = {
+                    model: {
+                        jsonFile: null,
+                        weights: null,
+                        metadata: {
+                            modelAlgorithm: 'sequential',
+                            hyperparameters: {
+                                learningRate: 0.001,
+                                batchSize: 10,
+                                epochs: 20
+                            },
+                            labels: []
+                        }
+                    },
+                    data: {
+                        type: 'text',
+                        name: 'undefined'
+                    }
+                };
+            }
+            if (this.useServerAlgorithms) {
+                const algorithm = that.runtime.lmlModelMetadata?.model?.metadata?.modelAlgorithm || 'sequential';
+                that.runtime.lmlModel = algorithm === 'knn' ? new ServerKNN() : new ServerSequential();
+            } else {
+                that.runtime.lmlModel = result.lmlModel;
+            }
             if (
                 result.loadedFrom === 'disk' &&
                 that.runtime.lmlModelMetadata?.data?.type === 'text' &&
@@ -242,7 +277,22 @@ class Scratch3LearningMLBlocks {
 
     setModelAlgorithm(modelAlgorithm) {
         this.runtime.lmlModelMetadata.model.metadata.modelAlgorithm = modelAlgorithm;
-        this.runtime.lmlModel = LMLModelFactory.createModel(modelAlgorithm);
+        if (modelAlgorithm === 'knn') {
+            this.runtime.lmlModel = this.useServerAlgorithms ? new ServerKNN() : new ClientKNN();
+            return;
+        }
+        this.runtime.lmlModel = this.useServerAlgorithms ? new ServerSequential() : new ClientLMLSequential();
+    }
+
+    isModelReady() {
+        const model = this.runtime.lmlModel;
+        if (!model) {
+            return false;
+        }
+        if (model.model) {
+            return true;
+        }
+        return Boolean(model.isTrained || model.serializedModel);
     }
 
     forceCpuBackendForChrome() {
@@ -536,7 +586,7 @@ class Scratch3LearningMLBlocks {
                             type: ArgumentType.NUMBER
                         }
                     }
-                },                                
+                },
                 {
                     opcode: 'learnAndWait',
                     text: formatMessage({
@@ -601,15 +651,20 @@ class Scratch3LearningMLBlocks {
             return Errors.NO_ENCODER;
         }
 
-        if (!this.runtime.lmlModel.model) {
+        if (!this.isModelReady()) {
             return Errors.NO_MODEL;
         }
 
         return this.withWebglFallback(async () => {
             if (this.runtime.lmlModelMetadata.data.type == 'text') {
-                const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+                let vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
                 if (!vocabulary) {
-                    return Errors.NO_VOCABULARY;
+                    const texts = flattenTextDataset(this.state.dataset);
+                    if (texts.length === 0) {
+                        return Errors.NO_VOCABULARY;
+                    }
+                    vocabulary = await buildVocabulary(texts);
+                    this.runtime.lmlModelMetadata.encoder = { vocabulary };
                 }
                 setVocabulary(vocabulary);
             }
@@ -633,15 +688,20 @@ class Scratch3LearningMLBlocks {
             return Errors.NO_ENCODER;
         }
 
-        if (!this.runtime.lmlModel.model) {
+        if (!this.isModelReady()) {
             return Errors.NO_MODEL;
         }
 
         return this.withWebglFallback(async () => {
             if (this.runtime.lmlModelMetadata.data.type == 'text') {
-                const vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
+                let vocabulary = normalizeVocabulary(this.runtime.lmlModelMetadata.encoder?.vocabulary || this.runtime.lmlModelMetadata.encoder);
                 if (!vocabulary) {
-                    return Errors.NO_VOCABULARY;
+                    const texts = flattenTextDataset(this.state.dataset);
+                    if (texts.length === 0) {
+                        return Errors.NO_VOCABULARY;
+                    }
+                    vocabulary = await buildVocabulary(texts);
+                    this.runtime.lmlModelMetadata.encoder = { vocabulary };
                 }
                 setVocabulary(vocabulary);
             }
@@ -680,7 +740,7 @@ class Scratch3LearningMLBlocks {
     serializeSound(obj) {
         return serializeSound(obj);
     }
-    
+
     deserializeSound(serializedObj) {
         return deserializeSound(serializedObj);
     }
@@ -832,7 +892,7 @@ class Scratch3LearningMLBlocks {
                 item = args.ITEM;
                 break;
             case 'audio':
-                item = this.deserializeSound(args.ITEM);                
+                item = this.deserializeSound(args.ITEM);
 
         }
 
@@ -918,6 +978,10 @@ class Scratch3LearningMLBlocks {
 
 
     async learnAndWait(args) {
+
+        console.log('useServerAlgorithms', this.useServerAlgorithms);
+        console.log('model', this.runtime.lmlModel?.constructor?.name);
+
         return this.withWebglFallback(async () => {
             /**
              * En el mismo momento en que se genera un nuevo modelo, este ya no coincide con
@@ -938,13 +1002,13 @@ class Scratch3LearningMLBlocks {
              * del vocabulario y este, a su vez, dependiente de los textos de
              * ejemplo, hay que construir o reconstruir el vocabulario
              */
-            if (this.runtime.lmlModelMetadata.data.type == 'text') {
-                let texts = flattenTextDataset(this.state.dataset);
-                let vocabulary = buildVocabulary(texts);
+        if (this.runtime.lmlModelMetadata.data.type == 'text') {
+            let texts = flattenTextDataset(this.state.dataset);
+            let vocabulary = await buildVocabulary(texts);
 
-                /**
-                 * si ya se ha cargado un modelo desde el localstorage o desde disco
-                 * hay que ampliar el vocabulario y extender la dimensión de las features
+            /**
+             * si ya se ha cargado un modelo desde el localstorage o desde disco
+             * hay que ampliar el vocabulario y extender la dimensión de las features
                  * a la longitud del nuevo vocabulario
                  */
                 if ('encoder' in this.runtime.lmlModelMetadata) {
