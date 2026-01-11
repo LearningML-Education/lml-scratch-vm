@@ -138,6 +138,19 @@ class Scratch3LearningMLBlocks {
             console.log(`LML_ALGO_MODE=${this.useServerAlgorithms ? 'server' : 'client'}`);
         }
         this.forceCpuBackendForChrome();
+        this.apiErrorListener = null;
+        if (this.useServerAlgorithms) {
+            this.apiErrorListener = (event) => {
+                const message = event?.detail?.message;
+                if (typeof message === 'string' && message.trim()) {
+                    Swal.fire({
+                        title: 'Algoritmos no disponibles',
+                        text: message.trim()
+                    });
+                }
+            };
+            window.addEventListener('lml-api-error', this.apiErrorListener);
+        }
 
         this.runtime.on(Runtime.PROJECT_LOADED, () => {
             if (this.debugEnabled) {
