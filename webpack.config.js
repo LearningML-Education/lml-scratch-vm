@@ -2,6 +2,7 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const defaultsDeep = require('lodash.defaultsdeep');
 const path = require('path');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
+const webpack = require('webpack');
 
 const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
@@ -36,7 +37,12 @@ const base = {
             })
         ]
     },
-    plugins: []
+    plugins: [
+        new webpack.DefinePlugin({
+            'process.env.LML_ALGO_MODE': JSON.stringify(process.env.LML_ALGO_MODE || ''),
+            'process.env.LML_ALGO_BASE_URL': JSON.stringify(process.env.LML_ALGO_BASE_URL || '')
+        })
+    ]
 };
 
 module.exports = [
