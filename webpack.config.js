@@ -40,7 +40,8 @@ const base = {
     plugins: [
         new webpack.DefinePlugin({
             'process.env.LML_ALGO_MODE': JSON.stringify(process.env.LML_ALGO_MODE || ''),
-            'process.env.LML_ALGO_BASE_URL': JSON.stringify(process.env.LML_ALGO_BASE_URL || '')
+            'process.env.LML_ALGO_BASE_URL': JSON.stringify(process.env.LML_ALGO_BASE_URL || ''),
+            'process.env.MOBILENET_BASE_URL': JSON.stringify(process.env.MOBILENET_BASE_URL || '')
         })
     ]
 };

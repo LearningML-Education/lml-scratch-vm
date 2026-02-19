@@ -107,6 +107,20 @@ const normalizeVocabulary = (candidate) => {
     return null;
 };
 
+const resolveMobilenetBaseUrl = () => {
+    if (typeof globalThis !== 'undefined') {
+        const globalBase =
+            globalThis.MOBILENET_BASE_URL ||
+            globalThis.__MOBILENET_BASE_URL;
+        if (globalBase) return globalBase;
+    }
+    if (typeof window !== 'undefined') {
+        const stored = window.localStorage?.getItem('MOBILENET_BASE_URL');
+        if (stored) return stored;
+    }
+    return process.env.MOBILENET_BASE_URL || '';
+};
+
 class Scratch3LearningMLBlocks {
     /**
      * @return {string} - the name of this extension.
@@ -407,7 +421,7 @@ class Scratch3LearningMLBlocks {
                 }
                 break;
             case 'image':
-                this.encoder = getMobilenetEncoder();
+                this.encoder = getMobilenetEncoder(resolveMobilenetBaseUrl());
                 break;
             case 'numerical':
                 this.encoder = numericalEncoder;
